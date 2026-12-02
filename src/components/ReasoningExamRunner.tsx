@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import ExamTools from "@/components/ExamTools";
 import type { ChoiceKey, Difficulty, Question, QuestionLanguage } from "@/lib/types";
 import { type AbstractDifficulty, type AbstractQuestion, generateAbstractQuestion } from "@/lib/abstractReasoning";
 import AbstractPanel from "@/components/AbstractPanel";
@@ -59,6 +60,9 @@ export default function ReasoningExamRunner() {
   const [started, setStarted] = useState(false);
   const [finished, setFinished] = useState(false);
   const [practice, setPractice] = useState(false); // live feedback when true
+  // true = live EPSO verbal (passage + statement, True/False/Cannot say);
+  // false = four-option "which statement is correct?" reading comprehension.
+  const [includeTrueFalse, setIncludeTrueFalse] = useState(true);
   const [sectionIdx, setSectionIdx] = useState(0);
   const [qIdx, setQIdx] = useState(0);
   // Answers stored per question: key `${sectionIdx}:${qIdx}` -> option index.
@@ -140,7 +144,7 @@ export default function ReasoningExamRunner() {
       const res = await fetch("/api/reasoning-exam", {
         method: "POST",
         headers: llmHeaders({ "Content-Type": "application/json" }),
-        body: JSON.stringify({ difficulty, language, harden: true }),
+        body: JSON.stringify({ difficulty, language, harden: true, includeTrueFalse }),
       });
       if (res.status === 401) {
         setError("Locked — enter your access code or key on the home page first.");
@@ -203,6 +207,19 @@ export default function ReasoningExamRunner() {
             </select>
           </label>
         </div>
+        <label className="mt-3 flex items-start gap-2 text-sm text-neutral-700">
+          <input
+            type="checkbox"
+            className="mt-1"
+            checked={includeTrueFalse}
+            onChange={(e) => setIncludeTrueFalse(e.target.checked)}
+          />
+          <span>
+            <strong>True / False / Cannot say</strong> verbal questions — ticked = the
+            live EPSO format (one passage, one statement). Unticked = four-option
+            &ldquo;which statement is correct?&rdquo; reading comprehension.
+          </span>
+        </label>
         <label className="mt-3 flex items-center gap-2 text-sm text-neutral-700">
           <input type="checkbox" checked={practice} onChange={(e) => setPractice(e.target.checked)} />
           <span>
@@ -331,6 +348,9 @@ export default function ReasoningExamRunner() {
           </div>
         </div>
       </div>
+
+      {/* Calculator (numerical only, as in the real test) + scratchpad (all sections) */}
+      <ExamTools calculator={section === "numerical"} />
 
       {/* Question body */}
       <div className="mt-4">

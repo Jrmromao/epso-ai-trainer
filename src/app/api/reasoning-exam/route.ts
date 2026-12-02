@@ -102,7 +102,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
-  let body: { difficulty?: string; language?: string; harden?: boolean };
+  let body: { difficulty?: string; language?: string; harden?: boolean; includeTrueFalse?: boolean };
   try {
     body = await req.json();
   } catch {
@@ -115,11 +115,14 @@ export async function POST(req: Request) {
       : "medium";
   const language: QuestionLanguage = body.language === "pt-PT" ? "pt-PT" : "en";
   const harden = body.harden !== false;
+  // Default (and anything but an explicit false) keeps the live True/False/
+  // Cannot say format; false switches the verbal section to four-option RC.
+  const verbalTopic: Topic = body.includeTrueFalse === false ? "verbal-rc" : "verbal";
 
   // Live EPSO verbal is one passage, one statement, True / False / Cannot say.
-  // The four-option "which statement is correct?" drill stays on its own page.
+  // The caller can swap it for the four-option reading-comprehension format.
   const [verbal, numerical] = await Promise.all([
-    generateSection("verbal", VERBAL_COUNT, difficulty, language, byokKey, harden),
+    generateSection(verbalTopic, VERBAL_COUNT, difficulty, language, byokKey, harden),
     generateSection("numerical", NUMERICAL_COUNT, difficulty, language, byokKey, harden),
   ]);
 

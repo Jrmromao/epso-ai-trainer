@@ -26,7 +26,11 @@ const RESOURCE: Record<
 > = {
   "field-ai": { href: "/exam", label: "AI field exam / mocks" },
   verbal: { href: "/mock/verbal", label: "Verbal drill" },
-  numerical: { href: "/mock/numerical", label: "Numerical drill" },
+  numerical: {
+    href: "/mock/numerical?learn=1&difficulty=easy",
+    label: "Numerical easy learn",
+    secondary: { href: "/tutorials/numerical-reasoning", label: "Technique guide" },
+  },
   abstract: {
     href: "/abstract",
     label: "Abstract practice",
@@ -37,10 +41,10 @@ const RESOURCE: Record<
 
 // Where a beginner "learn" (study-first) block sends the user. Field AI has no
 // single Study page, so route to the AI Act study entry as the starting point;
-// abstract routes to its technique tutorial.
+// abstract/numerical route to their technique tutorials.
 const STUDY_RESOURCE: Partial<Record<ExamComponent, { href: string; label: string }>> = {
   "field-ai": { href: "/study/ai-act", label: "Study: AI concepts" },
-  numerical: { href: "/mock/numerical", label: "Numerical learn mode" },
+  numerical: { href: "/tutorials/numerical-reasoning", label: "Numerical technique guide" },
   verbal: { href: "/mock/verbal", label: "Verbal learn mode" },
   abstract: { href: "/tutorials/abstract-reasoning", label: "Read the technique guide" },
   essay: { href: "/eufte", label: "EUFTE essay guide" },

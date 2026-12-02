@@ -15,7 +15,7 @@ import { useMockHistory } from "@/lib/useMockHistory";
 import { useProgress } from "@/lib/useProgress";
 import { useTestReview } from "@/lib/useTestReview";
 import { llmHeaders } from "@/lib/userKey";
-import Calculator from "@/components/Calculator";
+import ExamTools from "@/components/ExamTools";
 import QuestionTableView from "@/components/QuestionTableView";
 import QuestionTimer from "@/components/QuestionTimer";
 import PerformanceByTopic from "@/components/PerformanceByTopic";
@@ -106,7 +106,6 @@ export default function MockRunner({
   const [finished, setFinished] = useState(savedRun?.finished ?? false);
   const [assessment, setAssessment] = useState<AssessmentResult | null>(null);
   const [assessing, setAssessing] = useState(false);
-  const [showCalc, setShowCalc] = useState(false);
   const [reviewId, setReviewId] = useState<string | null>(null);
   const [flagged, setFlagged] = useState<FlagReason | null>(null);
   const [showFlagMenu, setShowFlagMenu] = useState(false);
@@ -289,17 +288,7 @@ export default function MockRunner({
       </div>
       <p className="mt-2 whitespace-pre-line font-medium">{current.stem}</p>
 
-      {topic === "numerical" && (
-        <div className="mt-3">
-          <button
-            onClick={() => setShowCalc((v) => !v)}
-            className="rounded border border-neutral-300 px-3 py-1 text-sm hover:border-neutral-900"
-          >
-            {showCalc ? "Hide calculator" : "Show calculator"}
-          </button>
-          {showCalc && <div className="mt-2"><Calculator /></div>}
-        </div>
-      )}
+      <ExamTools calculator={topic === "numerical"} />
 
       <div className="mt-4 space-y-2">
         {CHOICE_KEYS.map((k) => {

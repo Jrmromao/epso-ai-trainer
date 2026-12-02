@@ -7,6 +7,7 @@ import ByokPanel from "@/components/ByokPanel";
 import StudyDashboard from "@/components/StudyDashboard";
 import WeeklyPlan from "@/components/WeeklyPlan";
 import ProgressTools from "@/components/ProgressTools";
+import CompetitionStatus from "@/components/CompetitionStatus";
 
 const FIELD_TOPICS: Topic[] = [
   "ai-act",
@@ -29,7 +30,7 @@ function TopicCard({ topic, withStudy }: { topic: Topic; withStudy?: boolean }) 
     <div className="rounded-lg border border-neutral-300 bg-white p-4 transition hover:border-neutral-900 hover:shadow-sm">
       <div className="font-semibold">{TOPIC_LABELS[topic]}</div>
       <div className="mt-1 text-sm text-neutral-500">{n} question{n === 1 ? "" : "s"} seeded</div>
-      <div className="mt-3 flex gap-2">
+      <div className="mt-3 flex flex-wrap gap-2">
         {withStudy && (
           <Link
             href={`/study/${topic}`}
@@ -37,6 +38,22 @@ function TopicCard({ topic, withStudy }: { topic: Topic; withStudy?: boolean }) 
           >
             Study
           </Link>
+        )}
+        {topic === "numerical" && (
+          <>
+            <Link
+              href="/tutorials/numerical-reasoning"
+              className="rounded border border-neutral-900 px-3 py-1 text-xs font-medium text-neutral-900 hover:bg-neutral-100"
+            >
+              From zero
+            </Link>
+            <Link
+              href="/mock/numerical?learn=1&difficulty=easy"
+              className="rounded border border-sky-700 px-3 py-1 text-xs font-medium text-sky-900 hover:bg-sky-50"
+            >
+              Easy learn
+            </Link>
+          </>
         )}
         <Link
           href={`/mock/${topic}`}
@@ -78,6 +95,8 @@ export default function Home() {
         EPSO Part 1 · 20 verbal + 10 numerical + 10 abstract · official timing · difficulty selectable
       </p>
 
+      <CompetitionStatus />
+
       <div className="mt-5 rounded-lg border border-neutral-300 bg-white p-4 text-sm">
         <p className="font-semibold">Key dates &amp; pass marks (EPSO/AD/430/26)</p>
         <ul className="mt-2 space-y-1 text-neutral-700">
@@ -90,11 +109,11 @@ export default function Home() {
             2027 <span className="text-neutral-500">(confirmed)</span>
           </li>
           <li>
-            <span className="font-medium">Test date:</span>{" "}
+            <span className="font-medium">Testing period:</span>{" "}
             <span className="text-amber-700">
-              TBC &mdash; not published. Arrives via your EPSO candidate account.
-              Check it at least every 3 days; testing is remotely proctored and
-              booked within a limited window once invited.
+              Early Jan 2027 (EPSO indicative: 1/2027). Exact slot arrives via
+              your EPSO candidate account — check at least every 3 days;
+              remotely proctored, booked in a limited window once invited.
             </span>
           </li>
         </ul>
@@ -102,13 +121,14 @@ export default function Home() {
         <ul className="mt-1 space-y-1 text-neutral-700">
           <li>Verbal reasoning: 10/20</li>
           <li>Numerical + abstract (combined): 10/20</li>
-          <li>Field AI MCQ: 15/30 (and must rank among the highest)</li>
+          <li>
+            Field AI MCQ: 15/30 floor, then rank among ~3&nbsp;661 for 240 places
+          </li>
           <li>EUFTE essay: 5/10</li>
         </ul>
         <p className="mt-2 text-xs text-neutral-500">
-          Dates from the official notice (C/2026/4668). The test date is not
-          fixed in advance &mdash; your candidate account is the authoritative
-          source.
+          Dates from the official notice (C/2026/4668) and the EPSO AI competition
+          page. Your candidate account is authoritative for the booked test slot.
         </p>
       </div>
 
@@ -135,8 +155,9 @@ export default function Home() {
             the official EPSO sample tests.
           </li>
           <li>
-            The field MCQ is a <strong>ranking</strong> test (top scorers get the
-            240 places), not just pass/fail. Aim high, not just for 15/30.
+            The field MCQ is a <strong>ranking</strong> test (~3&nbsp;661
+            applicants for 240 places; a large share Italian). Clear the
+            reasoning gates, then aim well above 15/30.
           </li>
         </ul>
       </div>
@@ -170,6 +191,18 @@ export default function Home() {
       </div>
 
       <h2 className="mt-8 text-lg font-semibold">Reasoning (the gate)</h2>
+      <Link
+        href="/tutorials/numerical-reasoning"
+        className="mt-3 flex flex-col gap-1 rounded-lg border border-sky-300 bg-sky-50 p-4 transition hover:border-sky-600 hover:shadow-sm sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div>
+          <div className="font-semibold text-sky-950">Numerical from zero</div>
+          <div className="mt-1 text-sm text-sky-800">
+            Technique guide → easy untimed learn drills → timed mocks
+          </div>
+        </div>
+        <span className="text-sm font-medium text-sky-900">Start here &rarr;</span>
+      </Link>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         {REASONING_TOPICS.map((t) => (
           <TopicCard key={t} topic={t} />

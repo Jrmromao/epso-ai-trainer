@@ -15,9 +15,15 @@ const REASONING_TOPICS = new Set<Topic>(["verbal", "verbal-rc", "numerical"]);
 export default function MockSession({
   topic,
   seeded,
+  initialLearn = false,
+  initialDifficulty = "medium",
 }: {
   topic: Topic;
   seeded: Question[];
+  /** Deep-link from beginner path: /mock/numerical?learn=1 */
+  initialLearn?: boolean;
+  /** Deep-link: ?difficulty=easy|medium|hard */
+  initialDifficulty?: Difficulty;
 }) {
   const [questions, setQuestions] = useState<Question[]>(seeded);
   const [runKey, setRunKey] = useState(0);
@@ -26,9 +32,12 @@ export default function MockSession({
   const [articleText, setArticleText] = useState("");
   const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [harden, setHarden] = useState(true);
-  const [learnMode, setLearnMode] = useState(false);
-  const [difficulty, setDifficulty] = useState<Difficulty>("medium");
+  // Beginner path: learn mode on, harden off (faster / cleaner for easy drills).
+  const [harden, setHarden] = useState(!(initialLearn && topic === "numerical"));
+  const [learnMode, setLearnMode] = useState(
+    topic === "numerical" ? initialLearn : false,
+  );
+  const [difficulty, setDifficulty] = useState<Difficulty>(initialDifficulty);
   // Reasoning topics default to pt-PT (Language 1 in the real EPSO exam).
   // Field MCQ stays English (Language 2).
   const [language, setLanguage] = useState<QuestionLanguage>(
@@ -43,7 +52,12 @@ export default function MockSession({
   // the first client render matches the server (seeded), then we swap in the
   // persisted set. `restored` gates the save-effect so we don't overwrite the
   // stored run with the seeded default before restoration has happened.
+  // Skip restore on the beginner deep-link (learn=1) so easy seeds stay in place.
   useEffect(() => {
+    if (initialLearn && topic === "numerical") {
+      setRestored(true);
+      return;
+    }
     const persisted = loadSession(topic);
     if (persisted) {
       setQuestions(persisted.questions);
@@ -106,9 +120,19 @@ export default function MockSession({
   }
 
   function resetToSeed() {
-    setQuestions(seeded);
+    // Prefer easy seeds when difficulty is easy (same rule as the mock page).
+    let next = seeded;
+    if (topic === "numerical" && difficulty === "easy") {
+      const easyOnly = seeded.filter((q) => q.difficulty === "easy");
+      if (easyOnly.length > 0) next = easyOnly;
+    }
+    setQuestions(next);
     setRunKey((k) => k + 1);
-    setNotice(null);
+    setNotice(
+      topic === "numerical" && difficulty === "easy" && next !== seeded
+        ? `Showing ${next.length} easy seeded questions.`
+        : null,
+    );
     // Drop any persisted generated set / run progress for this topic.
     clearSession(topic);
   }

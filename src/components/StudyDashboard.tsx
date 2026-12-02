@@ -16,7 +16,7 @@ import {
 const COMPONENT_LINK: Record<ExamComponent, string> = {
   "field-ai": "/exam",
   verbal: "/mock/verbal",
-  numerical: "/mock/numerical",
+  numerical: "/tutorials/numerical-reasoning",
   abstract: "/tutorials/abstract-reasoning",
   essay: "#study-externally",
 };

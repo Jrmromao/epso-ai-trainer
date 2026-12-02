@@ -1067,7 +1067,33 @@ function buildReadingComprehensionPrompt(count: number, difficulty: Difficulty =
           " are easy to confuse. Distractors must closely mirror passage wording," +
           " swapping a single subtle detail (a quantity, a qualifier, a scope word," +
           " a frequency). The correct answer should require re-reading at least one" +
-          " sentence carefully."
+          " sentence carefully." +
+          " INFERENCE TIER (required for HARD): use a passage of 150-190 words about" +
+          " ONE process governed by TWO OR THREE interacting variables (e.g. shutter" +
+          " speed and aperture; interest rate and inflation; dose and exposure time)." +
+          " The passage states each variable's effect and at least one trade-off." +
+          " The CORRECT option is NOT a sentence copied from the passage: it is a" +
+          " one-step inference that chains two stated facts (e.g. 'a small aperture" +
+          " admits less light' + 'a fast shutter also admits less light' -> 'a small" +
+          " aperture makes freezing motion harder'). The THREE DISTRACTORS are" +
+          " CROSS-ATTRIBUTIONS: each takes a true property of one variable and" +
+          " assigns it to another, reverses a trade-off ('compensates' vs" +
+          " 'aggravates'), or merges two effects that the passage keeps separate." +
+          " Every distractor reuses passage vocabulary and sounds right on a first" +
+          " read; only checking which variable causes which effect exposes it." +
+          " Never include a distractor that is simply absent from the passage." +
+          " SECOND HARD FORMAT, ENTITY-ATTRIBUTE (use for about half of the HARD" +
+          " items): a 160-200 word passage describing THREE OR FOUR parallel entities" +
+          " (species, regions, institutions, materials), each with two or three" +
+          " attributes (location, colour/shape, size, growth, use) and one closing" +
+          " general remark that links them (e.g. each is adapted to its environment)." +
+          " The CORRECT option is a hedged generalisation or interpretation that the" +
+          " closing remark supports ('seem to be', 'tend to'), or a faithful" +
+          " comparison of two entities. Each DISTRACTOR attaches an attribute to the" +
+          " WRONG entity (the right colour on the wrong species), or merges two" +
+          " entities, or turns a stated difference of colour into a difference of" +
+          " shape. No entity or attribute may appear in a distractor that the" +
+          " passage does not describe."
         : " DIFFICULTY: MEDIUM. Use a passage of 6-8 sentences with formal register" +
           " and some subordinate clauses. Distractors use standard EPSO traps" +
           " (scope swap, overreach, belief-as-fact) but are distinguishable with" +
@@ -1102,7 +1128,8 @@ function buildReadingComprehensionPrompt(count: number, difficulty: Difficulty =
       ? "question: \"Qual das seguintes afirmações está correta?\"\n"
       : "question: \"Which of the following statements is correct?\"\n") +
     "3) Exactly four full-sentence options A-D. EXACTLY ONE is correct.\n\n" +
-    "THE CORRECT OPTION must be an understated, LITERAL paraphrase of something " +
+    "THE CORRECT OPTION (for EASY and MEDIUM items; HARD items follow the INFERENCE " +
+    "TIER in the difficulty note instead) must be an understated, LITERAL paraphrase of something " +
     "the passage explicitly states — never stronger, wider or more absolute than " +
     "the text. It should sound plausible but not stand out as obviously correct.\n\n" +
     "THE THREE DISTRACTORS must each be plausible and each use ONE of these named " +
@@ -1117,6 +1144,17 @@ function buildReadingComprehensionPrompt(count: number, difficulty: Difficulty =
     "- UNSTATED CAUSAL LINK: asserts a cause-effect relationship the passage does " +
     "not make.\n" +
     "- NEGATION FLIP: reverses or negates what the passage actually says.\n\n" +
+    "TRAP CHECKLIST (modelled on the EPSO verbal method: where options usually " +
+    "differ from the passage). Build each distractor from one of these, and vary " +
+    "them across the batch: VERBS (modality or tense: 'may' -> 'does', 'was' -> " +
+    "'is'); ADVERBS (frequency or degree: 'often' -> 'always', 'slightly' -> " +
+    "'sharply'); QUANTITIES (figures, proportions, 'some' -> 'most'); ACRONYMS " +
+    "(swapping two similar abbreviations or bodies); DATES AND TIMES (year, " +
+    "period, before/after); HOMONYMS AND HOMOPHONES (a word reused in a different " +
+    "sense from the passage's); EXTRA INFORMATION (a detail that sounds right but " +
+    "the passage never states); PARTIAL CONSTRUCTIONS (a statement that is true " +
+    "for half of its content and false for the other half). Use acronyms, dates " +
+    "and homonyms only when the passage naturally contains them.\n\n" +
     "Distractors must be WRONG strictly against the passage — never true-but-" +
     "unstated trivia. Each distractor should look correct at a glance. " +
     "Do NOT use 'all of the above' or throwaway options.\n\n" +
@@ -1248,9 +1286,21 @@ function buildNumericalPrompt(count: number, difficulty: Difficulty = "medium", 
     "for the Administrator (AD) exam. Candidates have a calculator and about " +
     "two minutes per question. Output ONLY JSON, no prose.\n\n" +
     "TABLE (one per set, copied identically onto every question in that set):\n" +
-    "- Exactly 5 rows, one country or region each.\n" +
-    "- headers[0] is the country label. Then 4 to 6 DATA columns, so " +
-    "headers.length is 5, 6, or 7. Every row has that same length.\n" +
+    "- Exactly 5 rows, one country or region each. ALTERNATIVE (about one set " +
+    "in three): a COMPANY TIME-SERIES table. The caption names a fictitious " +
+    "company, the 5 rows are metrics (sales, net profit, total costs, average " +
+    "store area, number of employees) and the columns are 'Year 1' to 'Year 6'. " +
+    "Mix units across rows on purpose (sales in millions of EUR, profit and costs " +
+    "in thousands of EUR) so a unit slip is a live trap, and write every unit in " +
+    "the row label. In this variant the percentage and per-capita requirements " +
+    "below do not apply.\n" +
+    "- headers[0] is the country label. Then 4 to 12 DATA columns, so " +
+    "headers.length is 5 to 13. Every row has that same length. A WIDE table " +
+    "(9 to 13 columns) is the realistic exam shape: several indicators, each " +
+    "with a 2019 and a 2020 column (flatten two-level headers into one row, " +
+    "e.g. \"Population (millions) 2019\"). In a wide table, 2 or 3 indicator " +
+    "groups (radios, televisions, telephones, energy, trade...) are DECOYS that " +
+    "no question uses.\n" +
     "- Mix units. Include all of: at least two percentage columns " +
     "(R&D as % of GDP, % of R&D publicly funded, or % urban population); " +
     "at least one absolute column in millions of EUR; at least one per-capita " +
@@ -1283,16 +1333,36 @@ function buildNumericalPrompt(count: number, difficulty: Difficulty = "medium", 
     "both years, and the stem does NOT give the growth of the base (GDP or " +
     "population). The absolute change cannot be computed. " +
     `The correct answer MUST be E, "${optionE}".\n` +
-    "Type 4 — Speed check. One step only: add, subtract, or multiply two values " +
-    "that are both printed in the table. Options A-D are plain numbers.\n\n" +
+    "Type 4 — Direct computation on the table (the live-exam item). Ask for a " +
+    "derived total that the table does not print, built from two printed " +
+    "columns in ONE named year, for one or two countries. Typical: a total from " +
+    "'population (millions) × GDP per capita (EUR)' gives millions of EUR; then " +
+    "a sum or difference of two countries' totals. The stem names the year and " +
+    "the unit of the answer. Options are FIVE plain numbers of the same unit and " +
+    "the same number of decimals, with the unit in each option " +
+    "('505 024,132 milhões de euros' in pt-PT). The data is sufficient, so E is " +
+    "a NUMBER on this type, not the fixed label. Wrong options come from ONE named " +
+    "mistake each (the other year's figures, the wrong country, forgetting one " +
+    "factor, a unit slip) and at least one is a NEAR-MISS within 0.1% of the " +
+    "correct value, so only the exact calculator result is safe. Never make a " +
+    "wrong option equal to the correct value rounded.\n" +
+    "Type 4 also covers the REVERSE-PERCENTAGE form on a time-series table: one " +
+    "table cell is the value AFTER a change and the stem states the rate " +
+    "('the total costs rose 15% from the previous year to Year 1; what were " +
+    "they in the year before Year 1?'). Correct = value ÷ (1 + rate). The four " +
+    "wrong options are exactly these named mistakes, one each: value × (1 + rate) " +
+    "(went forward), value × (1 − rate) (subtracted the rate), value × rate (gave " +
+    "the change itself), value ÷ (1 − rate) (wrong sign in the divisor). All five " +
+    "options carry the same unit and decimals.\n\n" +
     "CHOICES.\n" +
-    `- Always five options. E is exactly "${optionE}" on every question, with no ` +
-    "extra words. A-D are the numeric or fraction candidates.\n" +
+    `- Always five options. On Types 1, 2 and 3, E is exactly "${optionE}", with no ` +
+    "extra words, and A-D are the numeric or fraction candidates. On Type 4, " +
+    "A-E are all numbers (see Type 4).\n" +
     "- E is correct only for Type 3, because a required input is missing. " +
-    "For Types 1, 2, and 4 the data is sufficient, the correct value is one of " +
+    "For Types 1 and 2 the data is sufficient, the correct value is one of " +
     "A-D, and E is a wrong option. Do not hide the true number and call it " +
     `"${optionE}".\n` +
-    "- Randomise which of A-D is correct on Types 1, 2, and 4.\n" +
+    "- Randomise which option is correct on Types 1, 2, and 4 (any of A-E on Type 4).\n" +
     "- Each wrong numeric option is the result of ONE named mistake, not a " +
     "random figure: inverted ratio (2/3 when the answer is 3/2); the other " +
     "year's percentage; stopping before the last percentage step (reporting " +
@@ -1310,7 +1380,9 @@ function buildNumericalPrompt(count: number, difficulty: Difficulty = "medium", 
     "this trap explicitly in the explanation for the option that uses it.\n" +
     "- SEPARATION: options must not be a rounding coin-flip. Keep them more " +
     "than 0.5 percentage points apart, and more than about 2% apart relative " +
-    "to each other for large euro amounts. If two mistakes would land too " +
+    "to each other for large euro amounts. Type 4 is the exception: its " +
+    "near-misses sit within 0.1% of the correct value but still differ by at " +
+    "least 5 units in the integer part, so a calculator result is unambiguous. If two mistakes would land too " +
     "close, change the table figures. (Exception: a percentage-point-vs-percent " +
     "pair is allowed to be numerically close — the two values MEAN different " +
     "things, which is the whole point of that trap.)\n\n" +
@@ -1340,8 +1412,8 @@ function buildNumericalPrompt(count: number, difficulty: Difficulty = "medium", 
   const user =
     `Generate exactly ${count} ${difficulty}-difficulty EPSO numerical reasoning ` +
     `${count === 1 ? "question" : "questions"}. ${batchPlan} Copy the identical table object onto every question ` +
-    `that shares it. Option E is "${optionE}" on every question. Only Type 3 is ` +
-    "keyed to E.";
+    `that shares it. Option E is "${optionE}" on Types 1, 2 and 3 and a number on ` +
+    "Type 4. Only Type 3 is keyed to the fixed E label.";
 
   return { system, user };
 }
@@ -1359,8 +1431,10 @@ export function buildCritiquePrompt(
       "You are a strict EPSO numerical-reasoning reviewer. You receive draft " +
       "items and you may only tighten weak numeric distractors. Do not change " +
       "the table, the stem's question, the correct letter, the difficulty, or " +
-      "the language. Option E must stay exactly \"Cannot be determined\" or " +
-      "\"Impossível responder\" — never rewrite it into a sentence or a number. " +
+      "the language. Where option E is exactly \"Cannot be determined\" or " +
+      "\"Impossível responder\" it must stay so — never rewrite it into a sentence " +
+      "or a number. Where E is already a number (a direct-computation item), " +
+      "keep it a number of the same unit and decimals. " +
       "If the keyed answer is that E option, the item is a missing-data trap: " +
       "do not invent the missing growth rate or population, and do not move the " +
       "key onto a numeric option. A numeric distractor that is a random figure " +

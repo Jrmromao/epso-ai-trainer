@@ -932,6 +932,263 @@ export const SEED_QUESTIONS: Question[] = [
     ],
   },
 
+  // ---------------- NUMERICAL EASY (beginner bank) ----------------
+  // Clean figures, one operation each, full steps for learn mode.
+  {
+    id: "numerical-easy-01",
+    topic: "numerical",
+    difficulty: "easy",
+    language: "en",
+    table: {
+      caption: "Renewable electricity generation (TWh)",
+      headers: ["Source", "2022"],
+      rows: [
+        ["Solar", "30"],
+        ["Wind", "70"],
+        ["Hydro", "50"],
+      ],
+    },
+    stem: "What share of total renewable generation in 2022 came from wind?",
+    choices: {
+      A: "30%",
+      B: "40%",
+      C: "46.7%",
+      D: "50%",
+      E: "Cannot be determined",
+    },
+    answer: "C",
+    explanation:
+      "Total = 30 + 70 + 50 = 150. Wind share = 70 / 150 ≈ 46.7% (C). A is solar alone (30/150). B is a round guess. D treats wind as half of an invented 140 total.",
+    workedSolution:
+      "Total = 30 + 70 + 50 = 150 TWh. Wind share = 70 / 150 = 0.4667 ≈ 46.7% → C.",
+    steps: [
+      "Add all sources: 30 + 70 + 50 = 150 TWh.",
+      "Wind share = part ÷ total = 70 ÷ 150.",
+      "70 ÷ 150 = 0.4667 = 46.7% → answer C.",
+    ],
+  },
+  {
+    id: "numerical-easy-02",
+    topic: "numerical",
+    difficulty: "easy",
+    language: "en",
+    table: {
+      caption: "National solar generation",
+      headers: ["Year", "Output (GWh)"],
+      rows: [
+        ["2018", "100"],
+        ["2022", "125"],
+      ],
+    },
+    stem: "By what percentage did solar output increase between 2018 and 2022?",
+    choices: {
+      A: "20%",
+      B: "25%",
+      C: "25 percentage points",
+      D: "80%",
+      E: "Cannot be determined",
+    },
+    answer: "B",
+    explanation:
+      "Relative change = (125 − 100) / 100 = 25% (B). A divides by the new value (25/125). C confuses percentage points with a relative percentage. D is 100/125 inverted nonsense.",
+    workedSolution:
+      "Change = 125 − 100 = 25. Relative = 25 / 100 = 0.25 = 25% → B.",
+    steps: [
+      "Find the absolute change: 125 − 100 = 25 GWh.",
+      "Divide by the OLD value: 25 ÷ 100 = 0.25.",
+      "0.25 = 25% → answer B.",
+    ],
+  },
+  {
+    id: "numerical-easy-03",
+    topic: "numerical",
+    difficulty: "easy",
+    language: "en",
+    table: {
+      caption: "R&D as % of GDP",
+      headers: ["Country", "2015", "2020"],
+      rows: [
+        ["Portugal", "1.2", "1.6"],
+        ["Spain", "1.2", "1.4"],
+      ],
+    },
+    stem:
+      "For Portugal, by how many percentage points did R&D as a share of GDP change between 2015 and 2020?",
+    choices: {
+      A: "0.4 percentage points",
+      B: "25%",
+      C: "33%",
+      D: "0.4%",
+      E: "Cannot be determined",
+    },
+    answer: "A",
+    explanation:
+      "The stem asks for percentage POINTS: 1.6 − 1.2 = 0.4 pp (A). B (25%) and C (33%) are relative % changes (0.4/1.2 or 0.4/1.6). D drops the 'points' wording and looks like a tiny relative rate.",
+    workedSolution:
+      "1.6 − 1.2 = 0.4 percentage points → A.",
+    steps: [
+      "The stem asks for percentage points (absolute gap between two %).",
+      "Subtract: 1.6 − 1.2 = 0.4.",
+      "Answer is 0.4 percentage points → A (not 25% relative change).",
+    ],
+  },
+  {
+    id: "numerical-easy-04",
+    topic: "numerical",
+    difficulty: "easy",
+    language: "en",
+    table: {
+      caption: "Public R&D expenditure",
+      headers: ["Country", "Spend (€m)"],
+      rows: [
+        ["Denmark", "600"],
+        ["Austria", "400"],
+        ["Greece", "200"],
+      ],
+    },
+    stem: "What is the ratio of Denmark's R&D spend to Greece's R&D spend?",
+    choices: {
+      A: "1/3",
+      B: "2/3",
+      C: "3/1",
+      D: "3/2",
+      E: "Cannot be determined",
+    },
+    answer: "C",
+    explanation:
+      "600 / 200 = 3 → 3/1 (C). A is the inverted ratio. D compares Denmark to Austria. B is Austria/Denmark.",
+    workedSolution: "600 ÷ 200 = 3 = 3/1 → C.",
+    steps: [
+      "Denmark spend = 600. Greece spend = 200.",
+      "Ratio Denmark:Greece = 600 ÷ 200 = 3.",
+      "As a simplified fraction: 3/1 → answer C.",
+    ],
+  },
+  {
+    id: "numerical-easy-05",
+    topic: "numerical",
+    difficulty: "easy",
+    language: "en",
+    table: {
+      caption: "Solar generation and population",
+      headers: ["Year", "Output (GWh)", "Population (millions)"],
+      rows: [
+        ["2020", "200", "10"],
+      ],
+    },
+    stem: "What was per-capita solar output in 2020, in GWh per million inhabitants?",
+    choices: {
+      A: "10",
+      B: "20",
+      C: "200",
+      D: "2 000",
+      E: "Cannot be determined",
+    },
+    answer: "B",
+    explanation:
+      "Per-capita = 200 ÷ 10 = 20 GWh per million (B). A uses a wrong divisor. C reports the raw total. D multiplies instead of dividing.",
+    workedSolution: "200 ÷ 10 = 20 → B.",
+    steps: [
+      "Per-capita = total output ÷ population.",
+      "200 GWh ÷ 10 million = 20 GWh per million inhabitants.",
+      "Answer B.",
+    ],
+  },
+  {
+    id: "numerical-easy-06",
+    topic: "numerical",
+    difficulty: "easy",
+    language: "en",
+    table: {
+      caption: "Rail freight carried (million tonnes)",
+      headers: ["Country", "2022"],
+      rows: [
+        ["Germany", "360"],
+        ["Italy", "120"],
+        ["Belgium", "60"],
+      ],
+    },
+    stem: "What was the combined rail freight of Germany and Italy in 2022 (million tonnes)?",
+    choices: {
+      A: "180",
+      B: "420",
+      C: "480",
+      D: "540",
+      E: "Cannot be determined",
+    },
+    answer: "C",
+    explanation:
+      "360 + 120 = 480 (C). A averages the two. B is Germany + Belgium. D adds all three countries.",
+    workedSolution: "360 + 120 = 480 → C.",
+    steps: [
+      "Germany 2022 = 360. Italy 2022 = 120.",
+      "Combined = 360 + 120 = 480 → answer C.",
+    ],
+  },
+  {
+    id: "numerical-easy-07",
+    topic: "numerical",
+    difficulty: "easy",
+    language: "en",
+    table: {
+      caption: "Grain exports (figures in thousands of tonnes)",
+      headers: ["Country", "Exports"],
+      rows: [
+        ["France", "25"],
+        ["Spain", "10"],
+      ],
+    },
+    stem: "What were France's grain exports in tonnes (not thousands)?",
+    choices: {
+      A: "25",
+      B: "250",
+      C: "2 500",
+      D: "25 000",
+      E: "Cannot be determined",
+    },
+    answer: "D",
+    explanation:
+      "Caption says thousands of tonnes, so 25 means 25 000 tonnes (D). A ignores the unit scale. B and C under-scale.",
+    workedSolution: "25 × 1 000 = 25 000 tonnes → D.",
+    steps: [
+      "The caption says figures are in thousands of tonnes.",
+      "France shows 25 → multiply by 1 000.",
+      "25 × 1 000 = 25 000 tonnes → answer D.",
+    ],
+  },
+  {
+    id: "numerical-easy-08",
+    topic: "numerical",
+    difficulty: "easy",
+    language: "en",
+    table: {
+      caption: "Urban population share (%)",
+      headers: ["Country", "2010", "2020"],
+      rows: [
+        ["Romania", "54", "56"],
+        ["Hungary", "69", "72"],
+      ],
+    },
+    stem: "By how many people did Romania's urban population increase between 2010 and 2020?",
+    choices: {
+      A: "About 2 million",
+      B: "2 percentage points",
+      C: "About 0.4 million",
+      D: "3.7%",
+      E: "Cannot be determined",
+    },
+    answer: "E",
+    explanation:
+      "Only urban SHARE (%) is given, not total population. Absolute people cannot be computed → E. B is the percentage-point gap dressed as if it answered a headcount question.",
+    workedSolution:
+      "People = total population × urban share. Total population is missing for both years → E.",
+    steps: [
+      "A headcount needs total population × urban share.",
+      "The table has only the share (54% → 56%).",
+      "No population total is given → answer E.",
+    ],
+  },
+
   // ---------------- PT-PT SEEDS ----------------
   // Verbal T/F, Verbal RC e Numérico em português europeu.
   // Estes itens treinam o raciocínio verbal e numérico em Língua 1 (pt-PT),
@@ -1009,6 +1266,148 @@ export const SEED_QUESTIONS: Question[] = [
       "A é a paráfrase fiel: o texto diz que as espécies maiores 'desapareceram após a chegada do homem', o que implica que já lá viviam antes. D é LIGAÇÃO CAUSAL NÃO AFIRMADA — o texto estabelece uma SEQUÊNCIA ('após a chegada'), não uma CAUSA ('consequência direta'); é a armadilha mais tentadora. B é ÂMBITO/ORIGEM — nas Comores foram 'provavelmente introduzidos pelo homem', portanto não são nativos. C é SOBRE-INTERPRETAÇÃO — o texto diz que os maiores 'tendem a ser diurnos', com exceções; 'só está ativo durante o dia' é um absoluto que o texto evita.",
   },
 
+  // Verbal RC — pt-PT, HARD, INFERENCE TIER. Two interacting variables
+  // (frequência/volume de rega x tipo de solo). The correct option is a
+  // one-step inference, not a copied sentence; every distractor is a
+  // cross-attribution or a reversed trade-off.
+  {
+    id: "verbalrc-ptpt-04",
+    topic: "verbal-rc",
+    difficulty: "hard",
+    language: "pt-PT",
+    stem: "A rega de uma cultura depende de dois parâmetros: a frequência das aplicações e o volume de água de cada uma. Regas frequentes e pouco abundantes mantêm húmida a camada superficial do solo, o que beneficia plantas de raízes curtas, mas aumenta as perdas por evaporação, sobretudo nas horas de maior calor. Regas espaçadas e abundantes fazem a água penetrar a maior profundidade e estimulam o desenvolvimento de raízes profundas, mais resistentes a períodos de seca. O tipo de solo condiciona, porém, esta escolha. Nos solos argilosos, que retêm a água, um volume elevado pode provocar encharcamento e privar as raízes de oxigénio. Nos solos arenosos, que drenam rapidamente, parte da água infiltra-se abaixo da zona radicular e deixa de estar ao alcance da planta. Uma rega equilibrada exige, por isso, ajustar a frequência e o volume ao solo e ao tipo de raiz da cultura.\n\nQual das seguintes afirmações está correta?",
+    choices: {
+      A: "Regas frequentes e pouco abundantes diminuem as perdas por evaporação ao manter húmida a superfície do solo.",
+      B: "Num solo argiloso, regas espaçadas e abundantes podem provocar encharcamento, apesar de favorecerem raízes resistentes à seca.",
+      C: "Num solo arenoso, o encharcamento é o principal risco de regas abundantes, pois a água fica retida junto às raízes.",
+      D: "Regas espaçadas e abundantes beneficiam sobretudo as plantas de raízes curtas, por humedecerem a camada superficial do solo.",
+    },
+    answer: "B",
+    explanation:
+      "B é uma INFERÊNCIA de um passo que encadeia dois factos do texto: regas espaçadas e abundantes estimulam raízes profundas resistentes à seca, e nos solos argilosos um volume elevado pode provocar encharcamento. A é INVERSÃO — o texto diz que regas frequentes e pouco abundantes AUMENTAM as perdas por evaporação. C é ATRIBUIÇÃO CRUZADA — o encharcamento é o risco dos solos argilosos; nos arenosos o risco é a água infiltrar-se abaixo da zona radicular. D é ATRIBUIÇÃO CRUZADA — humedecer a camada superficial e beneficiar raízes curtas é efeito das regas frequentes e pouco abundantes, não das espaçadas e abundantes.",
+    optionNotes: {
+      A: { verdict: "false", note: "O texto afirma que regas frequentes e pouco abundantes aumentam as perdas por evaporação, não que as diminuem." },
+      B: { verdict: "true", note: "Combina o efeito das regas abundantes (raízes profundas, resistentes à seca) com o risco de encharcamento nos solos argilosos." },
+      C: { verdict: "false", note: "O encharcamento é associado aos solos argilosos; nos arenosos a água perde-se abaixo da zona radicular." },
+      D: { verdict: "false", note: "Humedecer a superfície e favorecer raízes curtas é efeito das regas frequentes e pouco abundantes." },
+    },
+  },
+
+  // ---- Verbal RC pt-PT, HARD, INFERENCE TIER (05-09) ----
+  // Each item: 2-3 interacting variables; the correct option chains two stated
+  // facts; distractors are reversals, cross-attributions, scope swaps or
+  // belief-as-fact. Correct letters vary (D, A, C, B, D).
+  {
+    id: "verbalrc-ptpt-05",
+    topic: "verbal-rc",
+    difficulty: "hard",
+    language: "pt-PT",
+    stem: "Os bancos centrais influenciam a economia através da taxa de juro diretora. Uma subida da taxa encarece o crédito, o que tende a reduzir o consumo e o investimento e, a prazo, a travar o aumento dos preços. Esse efeito não é imediato: estima-se que a transmissão completa demore entre um e dois anos. A subida beneficia os aforradores, cujos depósitos passam a render mais, mas penaliza os devedores com crédito a taxa variável, cujas prestações aumentam. Os devedores com taxa fixa não sentem essa penalização enquanto o contrato se mantiver. Uma descida da taxa produz efeitos de sinal contrário mas, se a inflação já for muito baixa, pode não bastar para estimular a procura, pois as famílias tendem a adiar as compras quando esperam preços ainda mais baixos.\n\nQual das seguintes afirmações está correta?",
+    choices: {
+      A: "Uma subida da taxa diretora faz baixar os preços logo nos primeiros meses, à custa dos devedores com taxa fixa.",
+      B: "Os aforradores são prejudicados por uma subida da taxa diretora, porque o consumo e o investimento diminuem.",
+      C: "Uma descida da taxa diretora estimula sempre a procura, mesmo quando a inflação já é muito baixa.",
+      D: "Uma subida da taxa diretora pode travar os preços sem que a prestação dos devedores com taxa fixa aumente.",
+    },
+    answer: "D",
+    explanation:
+      "D é uma INFERÊNCIA que encadeia dois factos: a subida da taxa trava, a prazo, o aumento dos preços, e os devedores com taxa fixa não sentem a penalização enquanto o contrato se mantiver. A é TROCA DE ÂMBITO/ATRIBUIÇÃO CRUZADA — o efeito demora um a dois anos, e quem é penalizado são os devedores com taxa VARIÁVEL. B é INVERSÃO — os aforradores beneficiam da subida; a descida do consumo é um efeito sobre os preços, não sobre os depósitos. C é ABSOLUTO INDEVIDO — o texto diz que, com inflação muito baixa, a descida 'pode não bastar'.",
+    optionNotes: {
+      A: { verdict: "false", note: "O efeito sobre os preços demora entre um e dois anos, e os penalizados são os devedores com taxa variável, não fixa." },
+      B: { verdict: "false", note: "Os depósitos dos aforradores passam a render mais, logo a subida beneficia-os." },
+      C: { verdict: "false", note: "Com inflação muito baixa, o texto diz que a descida pode não bastar para estimular a procura." },
+      D: { verdict: "true", note: "Junta o efeito da subida sobre os preços com o facto de a taxa fixa não ser penalizada durante o contrato." },
+    },
+  },
+  {
+    id: "verbalrc-ptpt-06",
+    topic: "verbal-rc",
+    difficulty: "hard",
+    language: "pt-PT",
+    stem: "A imunidade de grupo existe quando uma proporção suficiente da população está imune a uma doença, de modo que a transmissão se interrompe mesmo entre os indivíduos não imunes. A proporção necessária depende da transmissibilidade da doença: quanto mais contagiosa, maior a cobertura exigida. O sarampo, muito contagioso, exige uma cobertura vacinal de cerca de 95%, enquanto para doenças menos contagiosas bastam valores inferiores. A imunidade de grupo protege sobretudo as pessoas que não podem ser vacinadas, como os recém-nascidos e os doentes imunodeprimidos. Contudo, a cobertura nacional pode ocultar bolsas de baixa vacinação: uma região com cobertura inferior ao limiar continua vulnerável a surtos, ainda que a média do país o ultrapasse. Além disso, a proteção conferida pela vacina nunca é absoluta, pelo que a cobertura necessária aumenta se a eficácia da vacina for menor.\n\nQual das seguintes afirmações está correta?",
+    choices: {
+      A: "Uma região com baixa vacinação pode ficar exposta a surtos de sarampo, mesmo que a cobertura média nacional ultrapasse os 95%.",
+      B: "Para uma doença pouco contagiosa, é necessária uma cobertura vacinal superior à exigida para o sarampo.",
+      C: "Os recém-nascidos ficam protegidos pela cobertura média nacional, qualquer que seja a vacinação da sua região.",
+      D: "Se a vacina for menos eficaz, a manutenção de uma cobertura de 95% basta para interromper a transmissão do sarampo.",
+    },
+    answer: "A",
+    explanation:
+      "A encadeia dois factos: o sarampo exige cerca de 95% e uma região abaixo do limiar continua vulnerável mesmo que a média nacional o ultrapasse. B é INVERSÃO — quanto menos contagiosa, menor a cobertura exigida. C é ABSOLUTO/ÂMBITO — a média nacional pode ocultar bolsas de baixa vacinação, onde os recém-nascidos não ficam protegidos. D é INVERSÃO DE TRADE-OFF — menor eficácia AUMENTA a cobertura necessária, pelo que 95% pode deixar de bastar.",
+    optionNotes: {
+      A: { verdict: "true", note: "Combina o limiar de cerca de 95% do sarampo com a vulnerabilidade das regiões abaixo do limiar, apesar da média nacional." },
+      B: { verdict: "false", note: "Quanto menos contagiosa a doença, menor a cobertura exigida." },
+      C: { verdict: "false", note: "A média nacional pode ocultar bolsas de baixa vacinação, logo não protege qualquer região." },
+      D: { verdict: "false", note: "Uma vacina menos eficaz faz aumentar a cobertura necessária, não a deixa inalterada." },
+    },
+  },
+  {
+    id: "verbalrc-ptpt-07",
+    topic: "verbal-rc",
+    difficulty: "hard",
+    language: "pt-PT",
+    stem: "Várias cidades europeias introduziram taxas de circulação no centro urbano para reduzir o tráfego e a poluição. Nos primeiros anos, o número de veículos que entram na zona taxada desce de forma significativa e a qualidade do ar melhora nessa zona. No entanto, parte do tráfego limita-se a deslocar-se para as vias periféricas, onde pode aumentar. A medida é considerada mais eficaz quando acompanhada de uma oferta de transportes públicos alternativos, sem a qual muitos residentes não dispõem de alternativa ao automóvel. Em várias cidades, o apoio da população à medida, inicialmente reduzido, aumentou depois de os residentes constatarem os seus efeitos. As receitas das taxas são frequentemente aplicadas na melhoria desses transportes. Os comerciantes do centro manifestaram receio de perda de clientela, mas os estudos disponíveis não encontraram, na maioria dos casos, uma quebra consistente das vendas.\n\nQual das seguintes afirmações está correta?",
+    choices: {
+      A: "Os estudos disponíveis demonstram que as taxas de circulação reduzem as vendas dos comerciantes do centro.",
+      B: "A taxa de circulação reduz o tráfego em toda a cidade, incluindo as vias periféricas que rodeiam o centro.",
+      C: "Uma taxa de circulação pode melhorar o ar no centro e, em simultâneo, agravar o tráfego nas vias periféricas.",
+      D: "As receitas das taxas permitem às cidades dispensar uma oferta de transportes públicos alternativos.",
+    },
+    answer: "C",
+    explanation:
+      "C encadeia dois factos: a qualidade do ar melhora na zona taxada e parte do tráfego se desloca para as vias periféricas, onde pode aumentar. A é CRENÇA COMO FACTO — o receio dos comerciantes é uma opinião; os estudos não encontraram, na maioria dos casos, quebra consistente. B é TROCA DE ÂMBITO — a redução refere-se à zona taxada, e na periferia o tráfego pode aumentar. D é INVERSÃO — a eficácia é maior COM transportes alternativos, e as receitas servem para os melhorar.",
+    optionNotes: {
+      A: { verdict: "false", note: "O receio dos comerciantes não foi confirmado: na maioria dos casos não houve quebra consistente das vendas." },
+      B: { verdict: "false", note: "A descida de tráfego ocorre na zona taxada; nas vias periféricas o tráfego pode aumentar." },
+      C: { verdict: "true", note: "Junta a melhoria da qualidade do ar na zona taxada com o possível aumento do tráfego na periferia." },
+      D: { verdict: "false", note: "A medida é mais eficaz com transportes alternativos, e as receitas são aplicadas em melhorá-los." },
+    },
+  },
+  {
+    id: "verbalrc-ptpt-08",
+    topic: "verbal-rc",
+    difficulty: "hard",
+    language: "pt-PT",
+    stem: "A cafeína bloqueia os recetores da adenosina, substância que se acumula durante a vigília e induz sonolência. O efeito estimulante surge cerca de 30 minutos após o consumo e a concentração no sangue atinge o máximo ao fim de uma hora. A semivida da cafeína, isto é, o tempo que o organismo demora a eliminar metade da quantidade ingerida, é em média de cinco horas, mas varia entre indivíduos e é mais longa nas grávidas. Consumida ao fim da tarde, a cafeína pode, por isso, reduzir a duração e a qualidade do sono, mesmo em pessoas que não sentem dificuldade em adormecer. O consumo regular leva a uma tolerância parcial, que atenua o efeito estimulante mas não elimina a interferência no sono. Estima-se que doses até 400 mg por dia sejam seguras para a maioria dos adultos saudáveis.\n\nQual das seguintes afirmações está correta?",
+    choices: {
+      A: "A concentração de cafeína no sangue atinge o máximo cinco horas depois de o café ser consumido.",
+      B: "Uma pessoa habituada a tomar café pode não se sentir estimulada ao fim da tarde e ter, ainda assim, o sono prejudicado.",
+      C: "Quem adormece sem dificuldade não vê a duração ou a qualidade do seu sono afetadas pela cafeína.",
+      D: "A tolerância criada pelo consumo regular de cafeína elimina a interferência desta substância no sono.",
+    },
+    answer: "B",
+    explanation:
+      "B encadeia dois factos: a tolerância atenua o efeito estimulante, e a interferência no sono não é eliminada, sobretudo se a cafeína for consumida ao fim da tarde. A é TROCA DE QUANTIDADE — o máximo ocorre ao fim de uma hora; cinco horas é a semivida. C é NEGAÇÃO — o texto diz que o sono pode ser afetado 'mesmo em pessoas que não sentem dificuldade em adormecer'. D é ABSOLUTO INDEVIDO — a tolerância 'não elimina' a interferência no sono.",
+    optionNotes: {
+      A: { verdict: "false", note: "O máximo ocorre ao fim de uma hora; as cinco horas correspondem à semivida." },
+      B: { verdict: "true", note: "A tolerância atenua o efeito estimulante mas não elimina a interferência no sono." },
+      C: { verdict: "false", note: "O texto afirma que o sono pode ser afetado mesmo em quem não tem dificuldade em adormecer." },
+      D: { verdict: "false", note: "O texto diz expressamente que a tolerância não elimina a interferência no sono." },
+    },
+  },
+  {
+    id: "verbalrc-ptpt-09",
+    topic: "verbal-rc",
+    difficulty: "hard",
+    language: "pt-PT",
+    stem: "A produção de eletricidade eólica depende da velocidade do vento, que varia ao longo do dia e das estações do ano. Quando a produção excede o consumo, o excedente pode ser armazenado, por exemplo bombando água para uma albufeira situada a maior altitude, que é depois turbinada nos períodos de procura elevada. Este processo, designado armazenamento hidroelétrico por bombagem, recupera apenas parte da energia utilizada na bombagem, devido a perdas inevitáveis. Na ausência de armazenamento, o operador da rede pode ser obrigado a limitar a produção eólica, desperdiçando eletricidade que poderia ser consumida mais tarde. Em contrapartida, a eletricidade solar e a eólica tendem a complementar-se em muitos países, uma vez que o vento é frequentemente mais forte à noite e no inverno, quando a radiação solar é menor.\n\nQual das seguintes afirmações está correta?",
+    choices: {
+      A: "O armazenamento por bombagem devolve à rede toda a energia que foi utilizada para bombear a água.",
+      B: "A produção solar e a eólica tendem a ser mais elevadas nas mesmas horas, o que agrava a variabilidade da rede.",
+      C: "O vento é mais constante no inverno do que no verão, o que dispensa o armazenamento nessa estação.",
+      D: "Num período de vento forte e consumo reduzido, a falta de armazenamento pode levar a limitar a produção eólica.",
+    },
+    answer: "D",
+    explanation:
+      "D encadeia dois factos: o vento forte gera excedente quando o consumo é baixo, e sem armazenamento o operador pode ter de limitar a produção eólica. A é INVERSÃO — a bombagem recupera apenas parte da energia. B é INVERSÃO — o texto diz que solar e eólica tendem a complementar-se, não a coincidir. C é LIGAÇÃO NÃO AFIRMADA — o texto diz que o vento é 'mais forte' no inverno, não 'mais constante', e não refere dispensa de armazenamento.",
+    optionNotes: {
+      A: { verdict: "false", note: "A bombagem recupera apenas parte da energia utilizada, devido a perdas inevitáveis." },
+      B: { verdict: "false", note: "Solar e eólica tendem a complementar-se, pois o vento é mais forte quando a radiação solar é menor." },
+      C: { verdict: "false", note: "O texto diz que o vento é mais forte no inverno, não mais constante, e não fala em dispensar o armazenamento." },
+      D: { verdict: "true", note: "Combina o excedente de produção com consumo baixo e a limitação da produção eólica na ausência de armazenamento." },
+    },
+  },
+
   // Numérico — pt-PT
   {
     id: "numerical-ptpt-01",
@@ -1043,6 +1442,158 @@ export const SEED_QUESTIONS: Question[] = [
       "Calcular a variação absoluta: 177 − 160 = 17 TWh.",
       "Calcular a variação percentual: 17 ÷ 160 × 100 ≈ 10,6%.",
       "10,6% não corresponde a nenhuma das opções A–D → resposta E.",
+    ],
+  },
+
+  // Numérico fácil — pt-PT (banco iniciante)
+  {
+    id: "numerical-easy-ptpt-01",
+    topic: "numerical",
+    difficulty: "easy",
+    language: "pt-PT",
+    table: {
+      caption: "Produção renovável (TWh)",
+      headers: ["Fonte", "2022"],
+      rows: [
+        ["Solar", "30"],
+        ["Eólica", "70"],
+        ["Hídrica", "50"],
+      ],
+    },
+    stem: "Qual foi a parte da eólica na produção renovável total em 2022?",
+    choices: {
+      A: "30%",
+      B: "40%",
+      C: "46,7%",
+      D: "50%",
+      E: "Impossível responder",
+    },
+    answer: "C",
+    explanation:
+      "Total = 30 + 70 + 50 = 150. Parte eólica = 70 / 150 ≈ 46,7% (C). A é só a solar. D trata a eólica como metade de um total inventado.",
+    workedSolution:
+      "Total = 150 TWh. Eólica = 70 / 150 ≈ 46,7% → C.",
+    steps: [
+      "Somar: 30 + 70 + 50 = 150 TWh.",
+      "Parte eólica = 70 ÷ 150.",
+      "70 ÷ 150 ≈ 46,7% → resposta C.",
+    ],
+  },
+  {
+    id: "numerical-easy-ptpt-02",
+    topic: "numerical",
+    difficulty: "easy",
+    language: "pt-PT",
+    table: {
+      caption: "Produção solar nacional",
+      headers: ["Ano", "Produção (GWh)"],
+      rows: [
+        ["2018", "100"],
+        ["2022", "125"],
+      ],
+    },
+    stem: "Qual foi a variação percentual da produção solar entre 2018 e 2022?",
+    choices: {
+      A: "20%",
+      B: "25%",
+      C: "25 pontos percentuais",
+      D: "80%",
+      E: "Impossível responder",
+    },
+    answer: "B",
+    explanation:
+      "Variação relativa = (125 − 100) / 100 = 25% (B). A divide pelo valor novo. C confunde pontos percentuais com variação relativa.",
+    workedSolution: "25 / 100 = 25% → B.",
+    steps: [
+      "Variação absoluta: 125 − 100 = 25 GWh.",
+      "Dividir pelo valor ANTIGO: 25 ÷ 100 = 0,25.",
+      "0,25 = 25% → resposta B.",
+    ],
+  },
+
+  // Numérico — pt-PT, tabela LARGA (13 colunas), dados fictícios. Tipo 4:
+  // cálculo direto (população × PIB per capita), cinco opções numéricas, uma
+  // delas muito próxima do valor correto (exige o resultado exato).
+  {
+    id: "numerical-ptpt-wide-01",
+    topic: "numerical",
+    difficulty: "medium",
+    language: "pt-PT",
+    table: {
+      caption: "Indicadores por país, 2019 e 2020 (dados fictícios)",
+      headers: [
+        "País",
+        "População (milhões) 2019", "População (milhões) 2020",
+        "PIB per capita (€) 2019", "PIB per capita (€) 2020",
+        "Rádios (milhares) 2019", "Rádios (milhares) 2020",
+        "Televisões (milhares) 2019", "Televisões (milhares) 2020",
+        "Telefones (milhares) 2019", "Telefones (milhares) 2020",
+      ],
+      rows: [
+        ["Dinamarca", "5,831404", "5,856733", "52 310", "53 940", "4 112", "4 087", "3 945", "4 020", "6 310", "6 402"],
+        ["Chéquia", "10,649800", "10,701777", "23 460", "24 780", "5 870", "5 912", "6 104", "6 188", "11 240", "11 395"],
+        ["Grécia", "10,432481", "10,384972", "17 730", "18 590", "4 905", "4 861", "5 230", "5 297", "10 118", "10 164"],
+        ["Irlanda", "4,964440", "5,006907", "78 820", "81 250", "2 840", "2 903", "3 016", "3 071", "5 207", "5 288"],
+        ["Finlândia", "5,525292", "5,541017", "44 280", "45 120", "3 366", "3 349", "3 702", "3 760", "6 054", "6 131"],
+      ],
+    },
+    stem: "A quanto ascendia a soma do PIB da Irlanda e da Finlândia no ano de 2020?",
+    choices: {
+      A: "635 957,091 milhões de euros",
+      B: "656 541,881 milhões de euros",
+      C: "656 821,881 milhões de euros",
+      D: "722 723,372 milhões de euros",
+      E: "640 000,642 milhões de euros",
+    },
+    answer: "C",
+    explanation:
+      "PIB = população (milhões) × PIB per capita (€), em milhões de euros. Irlanda 2020: 5,006907 × 81 250 = 406 811,194. Finlândia 2020: 5,541017 × 45 120 = 250 010,687. Soma = 656 821,881. A usa os valores de 2019. B é uma quase-falha (diferença de 280) que só o cálculo exato afasta. D troca a Finlândia pela Dinamarca. E combina a população de 2020 com o PIB per capita de 2019.",
+    workedSolution:
+      "Irlanda: 5,006907 × 81 250 = 406 811,194; Finlândia: 5,541017 × 45 120 = 250 010,687; soma = 656 821,881",
+    steps: [
+      "PIB = população (milhões) × PIB per capita (€) → milhões de euros.",
+      "Irlanda 2020: 5,006907 × 81 250 = 406 811,194.",
+      "Finlândia 2020: 5,541017 × 45 120 = 250 010,687.",
+      "Soma: 406 811,194 + 250 010,687 = 656 821,881 → opção C.",
+    ],
+  },
+
+  // Numérico — pt-PT, série temporal de uma empresa (dados fictícios). Tipo 4,
+  // forma percentagem inversa: custos do Ano 1 ÷ 1,12. Unidades mistas
+  // (vendas em milhões, custos em milhares) e cinco opções numéricas, cada
+  // uma resultante de um erro identificado.
+  {
+    id: "numerical-ptpt-company-01",
+    topic: "numerical",
+    difficulty: "medium",
+    language: "pt-PT",
+    table: {
+      caption: "Nova Aurora Lda — dados económicos (dados fictícios)",
+      headers: ["Dados económicos", "Ano 1", "Ano 2", "Ano 3", "Ano 4", "Ano 5", "Ano 6"],
+      rows: [
+        ["Total de vendas (milhões de €)", "2,41", "2,36", "2,58", "3,02", "2,27", "2,49"],
+        ["Lucro líquido (milhares de €)", "812,4", "866,9", "905,3", "951,7", "478,2", "690,5"],
+        ["Total de custos (milhares de €)", "1 203,5", "1 097,2", "1 310,8", "1 842,6", "1 521,3", "1 468,9"],
+        ["Área média das lojas (m²)", "201,6", "198,4", "237,1", "209,8", "262,5", "221,7"],
+        ["Número de trabalhadores", "174", "181", "169", "192", "203", "198"],
+      ],
+    },
+    stem: "Na empresa Nova Aurora, o total de custos aumentou 12% do ano anterior para o Ano 1. Qual foi o total de custos no ano anterior ao Ano 1?",
+    choices: {
+      A: "1 347,92 milhares de euros",
+      B: "1 059,08 milhares de euros",
+      C: "144,42 milhares de euros",
+      D: "1 074,55 milhares de euros",
+      E: "1 367,61 milhares de euros",
+    },
+    answer: "D",
+    explanation:
+      "O valor do Ano 1 já inclui o aumento de 12%, logo o valor anterior é 1 203,5 ÷ 1,12 = 1 074,55. A multiplica por 1,12 (avançou em vez de recuar). B multiplica por 0,88 (subtraiu 12% ao valor do Ano 1). C é 12% de 1 203,5, isto é, o próprio aumento. E divide por 0,88 (sinal errado no divisor).",
+    workedSolution: "Custos do Ano 1 = custos anteriores × 1,12; custos anteriores = 1 203,5 ÷ 1,12 = 1 074,55",
+    steps: [
+      "O Ano 1 resulta de um aumento de 12%: custos do Ano 1 = custos anteriores × 1,12.",
+      "Custos anteriores = 1 203,5 ÷ 1,12.",
+      "1 203,5 ÷ 1,12 = 1 074,55 milhares de euros → opção D.",
     ],
   },
 

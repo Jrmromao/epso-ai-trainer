@@ -50,13 +50,17 @@ export default function StudyExternallyPanel() {
         Study externally &mdash; not covered by this app
       </h2>
       <p className="mt-1 text-amber-800">
-        This trainer cannot generate <strong>abstract reasoning</strong> (visual
-        figure questions). Learn the techniques in the{" "}
+        Abstract figures also run in-app (deterministic engine). Learn the
+        techniques in the{" "}
         <a href="/tutorials/abstract-reasoning" className="font-medium underline">
           abstract reasoning guide
         </a>
-        , then practise the actual figures on validated sources and log your
-        scores here.
+        , then practise here and on official samples. For numerical from scratch,
+        use the{" "}
+        <a href="/tutorials/numerical-reasoning" className="font-medium underline">
+          numerical technique guide
+        </a>{" "}
+        and easy learn drills. Log external scores below.
       </p>
       <p className="mt-3 font-medium text-amber-900">
         Official EPSO practice (free, authoritative &mdash; your difficulty
