@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import type { Difficulty, QuestionLanguage, Topic } from "@/lib/types";
 import { chatJson, getLlmConfig } from "@/lib/llm";
-import { buildGenerationPrompt, parseQuestions } from "@/lib/questionSchema";
+import { buildGenerationPrompt, parseQuestions, balanceQuestionPositions } from "@/lib/questionSchema";
+import { generateVerifiedNumerical } from "@/lib/generateVerified";
 import { hardenQuestions } from "@/lib/hardenQuestions";
 import { SEED_QUESTIONS } from "@/data/questions";
 import { hasValidSession } from "@/lib/auth";
@@ -70,16 +71,29 @@ async function generateBatch(
   if (!byok && !tryConsumeLlmCall()) {
     return seedFallback(topic, count, language, difficulty);
   }
-  const { system, user } = buildGenerationPrompt(topic, count, undefined, difficulty, language);
   try {
-    const raw = await chatJson(
-      [
-        { role: "system", content: system },
-        { role: "user", content: user },
-      ],
-      getLlmConfig(byokKey || undefined),
-    );
-    let questions = parseQuestions(raw, topic, difficulty, language);
+    let questions;
+    if (topic === "numerical") {
+      // Exact-arithmetic guard + one regeneration of rejected items; seeds pad the rest.
+      const verified = await generateVerifiedNumerical({
+        count,
+        difficulty,
+        language,
+        config: getLlmConfig(byokKey || undefined),
+        canRetry: () => byok || tryConsumeLlmCall(),
+      });
+      questions = balanceQuestionPositions(verified.questions, null);
+    } else {
+      const { system, user } = buildGenerationPrompt(topic, count, undefined, difficulty, language);
+      const raw = await chatJson(
+        [
+          { role: "system", content: system },
+          { role: "user", content: user },
+        ],
+        getLlmConfig(byokKey || undefined),
+      );
+      questions = parseQuestions(raw, topic, difficulty, language);
+    }
     if (questions.length === 0) return seedFallback(topic, count, language, difficulty);
     if (harden && (byok || tryConsumeLlmCall())) {
       questions = await hardenQuestions(questions, topic, getLlmConfig(byokKey || undefined));

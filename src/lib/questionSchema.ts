@@ -11,6 +11,7 @@ import {
 } from "@/lib/types";
 import { CORE_LEGAL_RULES, FIELD_ANATOMY_RULES, blockCoverageNote, supersededLawReason, parseBlock, BLOCK_TAG_RULE } from "@/lib/legalGroundTruth";
 import { evaluateExpression } from "@/lib/calcEval";
+import { numericalGuard } from "@/lib/numericalGuard";
 
 // Runtime validation for LLM-generated questions. The LLM is untrusted output:
 // anything that doesn't match the exact MCQ shape is rejected (caller falls
@@ -423,7 +424,13 @@ function hasAmbiguousNumericOptions(choices: Choices, correct: ChoiceKey): boole
   return false;
 }
 
-export function validateQuestion(raw: unknown, topic: Topic, difficulty: Difficulty = "medium", language: QuestionLanguage = "en"): Question | null {
+export function validateQuestion(
+  raw: unknown,
+  topic: Topic,
+  difficulty: Difficulty = "medium",
+  language: QuestionLanguage = "en",
+  onReject?: (reason: string) => void,
+): Question | null {
   if (typeof raw !== "object" || raw === null) return null;
   const q = raw as Record<string, unknown>;
 
@@ -504,6 +511,7 @@ export function validateQuestion(raw: unknown, topic: Topic, difficulty: Difficu
       `${q.workedSolution} ${base.explanation}`,
     );
     if (stated && stated !== base.answer && typeof builtChoices[stated] === "string") {
+      onReject?.(`the worked solution names option ${stated} but the key is ${base.answer}`);
       return null;
     }
 
@@ -516,7 +524,10 @@ export function validateQuestion(raw: unknown, topic: Topic, difficulty: Difficu
       base.answer,
       q.workedSolution.trim(),
     );
-    if (reconciledAnswer === null) return null;
+    if (reconciledAnswer === null) {
+      onReject?.("the correct value computed in the worked solution is not among the options");
+      return null;
+    }
 
     // Independent answer-key check: when the keyed option is a number, the model
     // must have supplied an expression that evaluates to it (see
@@ -526,12 +537,31 @@ export function validateQuestion(raw: unknown, topic: Topic, difficulty: Difficu
     const answerExpression =
       typeof q.answerExpression === "string" && q.answerExpression.trim() ? q.answerExpression.trim() : undefined;
     if (keyedIsNumeric && !answerExpressionMatches(answerExpression, builtChoices, reconciledAnswer)) {
+      onReject?.("answerExpression is missing or does not evaluate to the keyed option");
       return null;
     }
 
     // SEPARATION backstop: drop items where the correct option is a rounding
     // coin-flip against another option (ambiguous — not a fair test item).
-    if (hasAmbiguousNumericOptions(builtChoices, reconciledAnswer)) return null;
+    if (hasAmbiguousNumericOptions(builtChoices, reconciledAnswer)) {
+      onReject?.("the correct option is too close to another option");
+      return null;
+    }
+
+    // Deterministic exact-arithmetic guard: no silent rounding of table figures,
+    // simplified fractions, base-year alignment, option-E integrity, no duplicates.
+    const guardReason = numericalGuard({
+      choices: builtChoices,
+      answer: reconciledAnswer,
+      answerExpression,
+      workedSolution: q.workedSolution.trim(),
+      stem: base.stem,
+      table: base.table,
+    });
+    if (guardReason) {
+      onReject?.(guardReason);
+      return null;
+    }
 
     return {
       ...base,
@@ -788,9 +818,14 @@ export function parseQuestions(
   topic: Topic,
   difficulty: Difficulty = "medium",
   language: QuestionLanguage = "en",
-  opts: { mode?: "balance" | "shuffle" | "preserve"; prevSlot?: ChoiceKey | null } = {},
+  opts: {
+    mode?: "balance" | "shuffle" | "preserve";
+    prevSlot?: ChoiceKey | null;
+    /** Called with the reason each time an item is rejected (numerical items give a specific reason). */
+    onReject?: (reason: string) => void;
+  } = {},
 ): Question[] {
-  const { mode = "balance", prevSlot = null } = opts;
+  const { mode = "balance", prevSlot = null, onReject } = opts;
   let parsed: unknown;
   try {
     parsed = JSON.parse(rawJson);
@@ -800,7 +835,15 @@ export function parseQuestions(
   const container = parsed as { questions?: unknown };
   const arr = Array.isArray(container.questions) ? container.questions : [];
   const validated = arr
-    .map((item) => validateQuestion(item, topic, difficulty, language))
+    .map((item) => {
+      let reported = false;
+      const q = validateQuestion(item, topic, difficulty, language, (r) => {
+        reported = true;
+        onReject?.(r);
+      });
+      if (q === null && !reported) onReject?.("failed schema validation");
+      return q;
+    })
     .filter((q): q is Question => q !== null);
 
   if (mode === "preserve") return validated;
@@ -1299,6 +1342,57 @@ function buildReadingComprehensionPrompt(count: number, difficulty: Difficulty =
   return { system, user };
 }
 
+// Exactness rules for numerical items. A deterministic guard (numericalGuard.ts)
+// enforces them after generation and discards items that break them, so the
+// model gains nothing by cutting corners. Written in English for every language
+// (the model follows the instruction language best); the pt-PT block adds the
+// Portuguese number formats and a short Portuguese restatement.
+export function numericalExactnessRules(language: QuestionLanguage = "en"): string {
+  const en =
+    "EXACTNESS RULES (code checks every one; an item that breaks one is discarded):\n" +
+    "RULE 1 - EXACT CELL ARITHMETIC, NO SILENT ROUNDING. Every calculation uses the " +
+    "exact numbers printed in the table cells and the stem. Never round or truncate a " +
+    "printed number before dividing, multiplying or simplifying. To write a ratio as a " +
+    "fraction a/b: multiply the decimals by 10 or 100 until both are integers, divide " +
+    "both by their exact greatest common divisor, and put THAT irreducible fraction in " +
+    "one of A-D (14.8 and 12.6 give 148/126 = 74/63, not 7/6). answerExpression must " +
+    "contain only figures printed in the table or stem (a percentage may be written as " +
+    "a decimal, 1.8% as 0.018, and a growth rate as 1.04), and its exact value must " +
+    "equal the keyed option.\n" +
+    "RULE 2 - BASE-YEAR AND COLUMN ALIGNMENT. Before using a table figure, check which " +
+    "year its column or row is labelled with. A growth rate stated 'between 2015 and " +
+    "2020' applies to the 2015 figure to give the 2020 value: new = old × (1 + rate). " +
+    "Never multiply (1 + rate) onto a figure the table already labels 2020. If the " +
+    "table gives the 2020 figure and the question asks for the 2015 baseline, use the " +
+    "reverse percentage: baseline = 2020 figure ÷ (1 + rate). Never divide a 2015 " +
+    "figure by (1 + rate) to reach 2020.\n" +
+    `RULE 3 - OPTION E. "${language === "pt-PT" ? "Impossível responder" : "Cannot be determined"}" is correct ONLY when a required ` +
+    "variable is genuinely absent from the table and cannot be derived from its other " +
+    "columns; then answerExpression is the empty string and the worked solution " +
+    "contains no computed figure. Whenever the item can be solved from the table, the " +
+    "exact result must be in one of A, B, C or D (spread uniformly across the letters) " +
+    "and E must be a wrong option. Never leave the true result out of the options.\n" +
+    "RULE 4 - WORKED SOLUTION AUDIT. Every step of workedSolution names the exact " +
+    "column header and year it reads, and quotes the exact unrounded table value " +
+    "(write 14.8, never 14 or 15). The final token is the keyed option.\n";
+  if (language !== "pt-PT") return en;
+  return (
+    en +
+    "pt-PT: the table and workedSolution print decimals with a comma (14,8 e 12,6) and " +
+    "thousands with a space (19 330); answerExpression always uses a decimal POINT " +
+    "(14.8/12.6). A fraction option stays a/b, for example 74/63.\n" +
+    "REGRAS DE EXATIDÃO (verificadas por código): (1) usar sempre os valores exatos das " +
+    "células, sem arredondar antes de dividir ou simplificar; para uma razão, multiplicar " +
+    "os decimais por 10 ou 100, dividir pelo máximo divisor comum e colocar essa fração " +
+    "irredutível numa das opções A-D; (2) confirmar o ano da coluna: uma taxa 'entre 2015 e " +
+    "2020' aplica-se ao valor de 2015; nunca multiplicar (1 + taxa) por um valor já " +
+    "rotulado 2020; se a tabela dá 2020 e se pede 2015, dividir por (1 + taxa); (3) " +
+    "'Impossível responder' só quando falta uma variável; se a resposta se calcula, o " +
+    "resultado exato tem de estar em A, B, C ou D; (4) cada passo da resolução cita a " +
+    "coluna, o ano e o valor exato da célula.\n"
+  );
+}
+
 // EPSO Numerical Reasoning format (AD administrator exam).
 // One Eurostat-style table is shared by a set of questions. Every item has
 // five options. E is always the fixed label "Cannot be determined"
@@ -1390,8 +1484,13 @@ function buildNumericalPrompt(count: number, difficulty: Difficulty = "medium", 
     "Type 1 — Reverse percentage, then a ratio of two countries. " +
     "Total base = absolute expenditure ÷ (% of base). " +
     "Ratio = total base of country A ÷ total base of country B. " +
-    "Options A-D are ONLY simplified fractions such as 1/3, 2/3, 3/2, 3/1. " +
-    "No words, no decimals in A-D.\n" +
+    "Options A-D are ONLY fully simplified fractions such as 1/3, 2/3, 3/2, 3/1 " +
+    "(gcd of numerator and denominator = 1, each at most 2 digits). No words, no decimals in A-D. " +
+    "DESIGN THE TABLE BACKWARDS so the ratio is EXACT: pick a coprime pair a/b first, " +
+    "pick the two totals base_A = a×k and base_B = b×k, pick each country's percentage, " +
+    "then print expenditure = base × % ÷ 100 with at most 2 decimals (example: 21.6 at 1.8% " +
+    "gives base 1200; 16.0 at 2.0% gives base 800; ratio 1200/800 = 3/2). " +
+    "Never round a printed figure to make a fraction look neat.\n" +
     "Type 2 — A growth rate supplied in the stem, then a 3-step compound value. " +
     "Example stem: \"Given that country X's GDP grew by 4% between 2000 and 2003...\". " +
     "Steps: (1) base in the first year = expenditure ÷ % of base; " +
@@ -1474,12 +1573,13 @@ function buildNumericalPrompt(count: number, difficulty: Difficulty = "medium", 
     "value before rounding. Use only digits, a decimal POINT, + - × ÷ ^ and " +
     "brackets; no units, words, thousands separators or percent signs (write 8% " +
     "as 0.08). Build it ONLY from figures printed in the table or stem. Type 1: " +
-    "the ratio, e.g. (456.7/0.0179)/(1043.6/0.0239). Type 3: the empty string. " +
+    "the ratio, e.g. (21.6/0.018)/(16/0.02). Type 3: the empty string. " +
     "The server evaluates this expression and DISCARDS the item if the result is " +
     "not the keyed option, so compute it carefully and key the option from it.\n" +
     "- explanation: the correct calculation, and the trap name for each wrong option.\n" +
     "- steps: an ordered array of short calculation steps for learn mode. " +
     "For Type 3, steps state only which input is missing.\n\n" +
+    numericalExactnessRules(language) +
     `Every object has "difficulty" "${difficulty}" and "language" "${language}".\n` +
     "Output ONLY " +
     '{"questions":[{"table":{"caption":string,"headers":string[],"rows":string[][]},' +
@@ -1528,7 +1628,15 @@ export function buildCritiquePrompt(
       "answerExpression exactly as they are. " +
       "The last token of workedSolution must still equal the keyed option " +
       "(a fraction such as 3/2 for a ratio item). Return the same number of " +
-      "questions. Output ONLY the revised JSON ({\"questions\":[...]}), no prose.";
+      "questions. Output ONLY the revised JSON ({\"questions\":[...]}), no prose. " +
+      "KEEP THE ITEM EXACT (code re-checks it and discards the whole revision " +
+      "otherwise): never round or change a printed table figure; keep every " +
+      "fraction option fully simplified (gcd 1) and a wrong fraction option must " +
+      "also be fully simplified; never move the true result out of A-D, and never " +
+      "turn a solvable item into one keyed to the cannot-be-determined option; " +
+      "keep each workedSolution step quoting the exact unrounded cell values and " +
+      "the column header and year they come from; do not change which year's " +
+      "column a figure is read from.";
     const user =
       "Review these numerical items. Return the same number of questions in " +
       "the same JSON schema:\n\n" +

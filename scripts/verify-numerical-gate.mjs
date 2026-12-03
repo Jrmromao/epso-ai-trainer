@@ -76,19 +76,23 @@ const ratio = {
   table: {
     caption: "R&D",
     headers: ["Country", "R&D (million EUR) 2015", "R&D (% of GDP) 2015"],
-    rows: [["Sweden", "14800", "3.26"], ["Spain", "13250", "1.95"]],
+    rows: [["Sweden", "21.6", "1.8"], ["Spain", "16.0", "2.0"]],
   },
-  choices: { A: "1/3", B: "2/3", C: "3/2", D: "3/1", E: "Cannot be determined" },
+  choices: { A: "1/3", B: "3/2", C: "2/3", D: "3/1", E: "Cannot be determined" },
   answer: "B",
-  answerExpression: "(14800/0.0326)/(13250/0.0195)",
-  explanation: "Sweden base = 14800/0.0326; Spain base = 13250/0.0195; ratio ≈ 2/3.",
-  workedSolution: "Sweden GDP = 14800 / 0.0326 ≈ 454000. Spain GDP = 13250 / 0.0195 ≈ 679000. Ratio ≈ 454000 / 679000 ≈ 2/3",
+  answerExpression: "(21.6/0.018)/(16/0.02)",
+  explanation: "Sweden base = 21.6/0.018 = 1200; Spain base = 16.0/0.02 = 800; ratio = 3/2.",
+  workedSolution: "Sweden GDP 2015 = 21.6 / 0.018 = 1200. Spain GDP 2015 = 16.0 / 0.02 = 800. Ratio = 1200 / 800 = 3/2",
   difficulty: "medium",
   language: "en",
 };
 const r5 = validateQuestion(ratio, "numerical", "medium", "en");
 check("fraction ratio item survives", r5 === null ? "NULL" : "KEPT", "KEPT");
 check("fraction ratio stays keyed to B", r5 && r5.answer, "B");
+
+// 6) The OLD fixture (ratio "≈ 2/3" from rounded GDPs; the exact value is 0.668) is now rejected: fractions must be exact.
+const approx = { ...ratio, table: { ...ratio.table, rows: [["Sweden", "14800", "3.26"], ["Spain", "13250", "1.95"]] }, choices: { A: "1/3", B: "2/3", C: "3/2", D: "3/1", E: "Cannot be determined" }, answerExpression: "(14800/0.0326)/(13250/0.0195)", workedSolution: "Sweden GDP = 14800 / 0.0326 ≈ 454000. Spain GDP = 13250 / 0.0195 ≈ 679000. Ratio ≈ 454000 / 679000 ≈ 2/3" };
+check("approximate ratio (≈ 2/3, exact 0.668) is rejected", validateQuestion(approx, "numerical", "medium", "en") === null ? null : "NOT-NULL", null);
 
 // 6) Type 3: no digits in the solution, E is the missing-data answer.
 const missing = {

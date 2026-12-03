@@ -3,6 +3,7 @@ import type { Difficulty, QuestionLanguage, Topic } from "@/lib/types";
 import { chatJson, getLlmConfig } from "@/lib/llm";
 import { buildGenerationPrompt, parseQuestions, balanceQuestionPositions, correctPositionsOf } from "@/lib/questionSchema";
 import { hardenQuestions } from "@/lib/hardenQuestions";
+import { generateVerifiedNumerical } from "@/lib/generateVerified";
 import { lastCorrectPosition, recordCorrectPositions } from "@/lib/answerPositionHistory";
 import { SEED_QUESTIONS } from "@/data/questions";
 import { hasValidSession } from "@/lib/auth";
@@ -88,19 +89,32 @@ export async function POST(req: Request) {
     });
   }
 
-  const { system, user } = buildGenerationPrompt(topic, count, body.articleText, difficulty, language);
-
   try {
-    const raw = await chatJson(
-      [
-        { role: "system", content: system },
-        { role: "user", content: user },
-      ],
-      getLlmConfig(byokKey || undefined),
-    );
-    // Parse WITHOUT reordering yet: we balance once at the very end so the
-    // optional harden pass (which rewrites option text) can't undo the balance.
-    const questions = parseQuestions(raw, topic, difficulty, language, { mode: "preserve" });
+    let questions;
+    if (topic === "numerical") {
+      // Numerical items must pass the exact-arithmetic guard; rejected ones are
+      // regenerated once (within the daily cap) and the rest padded from seeds below.
+      const verified = await generateVerifiedNumerical({
+        count,
+        difficulty,
+        language,
+        config: getLlmConfig(byokKey || undefined),
+        canRetry: () => byok || tryConsumeLlmCall(),
+      });
+      questions = verified.questions;
+    } else {
+      const { system, user } = buildGenerationPrompt(topic, count, body.articleText, difficulty, language);
+      const raw = await chatJson(
+        [
+          { role: "system", content: system },
+          { role: "user", content: user },
+        ],
+        getLlmConfig(byokKey || undefined),
+      );
+      // Parse WITHOUT reordering yet: we balance once at the very end so the
+      // optional harden pass (which rewrites option text) can't undo the balance.
+      questions = parseQuestions(raw, topic, difficulty, language, { mode: "preserve" });
+    }
 
     if (questions.length === 0) {
       return NextResponse.json({
@@ -130,7 +144,19 @@ export async function POST(req: Request) {
     );
     recordCorrectPositions(topic, language, correctPositionsOf(finalQuestions));
 
-    return NextResponse.json({ questions: finalQuestions, source: "llm", hardened, difficulty, language });
+    // Numerical items that failed the exact-arithmetic guard (even after the
+    // retry) are replaced by verified seed items rather than shipped unchecked.
+    let padded = 0;
+    if (topic === "numerical" && finalQuestions.length < count) {
+      const have = new Set(finalQuestions.map((q) => q.id));
+      const pad = fallback(topic, count, difficulty, language)
+        .filter((q) => !have.has(q.id))
+        .slice(0, count - finalQuestions.length);
+      finalQuestions = [...finalQuestions, ...pad];
+      padded = pad.length;
+    }
+
+    return NextResponse.json({ questions: finalQuestions, source: "llm", hardened, difficulty, language, ...(padded ? { padded } : {}) });
   } catch (err) {
     const message = err instanceof Error ? err.message : "generation failed";
     return NextResponse.json({
