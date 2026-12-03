@@ -79,7 +79,9 @@ export const STUDY_CONTENT: Partial<Record<Topic, StudyContent>> = {
         heading: "Governance & enforcement",
         points: [
           "European AI Office (within the Commission) oversees GPAI models and coordinates consistent application.",
-          "European Artificial Intelligence Board — coordination among Member States.",
+          "European Artificial Intelligence Board — advisory and coordinating only, with NO supervisory or fining powers.",
+          "National market surveillance authorities supervise high-risk AI systems; the EDPS supervises Union institutions, bodies, offices and agencies.",
+          "Omnibus Arts. 75a-75d: the AI Office gets information, inspection, commitment and decision powers over systems under Art. 75(1) (systems built on a GPAI model by the same provider; systems that are or are integrated into very large online platforms/search engines), not over GPAI model providers as such. GPAI model fines sit under Art. 101 (up to €15M or 3%).",
           "National competent authorities enforce at Member State level.",
           "Penalties scale by severity: up to €35m or 7% of global annual turnover for prohibited-practice breaches (highest tier); lower tiers for other breaches.",
         ],
@@ -88,9 +90,10 @@ export const STUDY_CONTENT: Partial<Record<Topic, StudyContent>> = {
         heading: "Timeline (phased application)",
         points: [
           "Entered into force August 2024.",
-          "Prohibitions apply first (≈6 months after entry into force).",
-          "GPAI rules ≈12 months; most high-risk obligations ≈24–36 months.",
-          "Phased so industry can adapt; check exact dates against the Act.",
+          "Prohibitions and AI literacy apply first (2 February 2025). GPAI rules from 2 August 2025.",
+          "General application: 2 August 2026, including Article 50 transparency.",
+          "Regulation (EU) 2026/1744 (Digital Omnibus on AI) deferred the Chapter III high-risk requirements: 2 December 2027 for Annex III systems, 2 August 2028 for Annex I systems.",
+          "The original dates (2 August 2026 and 2 August 2027 for high-risk) are superseded.",
         ],
       },
       {
@@ -98,7 +101,7 @@ export const STUDY_CONTENT: Partial<Record<Topic, StudyContent>> = {
         points: [
           "'AI system' (aligned with the OECD definition): a machine-based system that, for explicit or implicit objectives, infers from input how to generate outputs (predictions, content, recommendations, decisions) that can influence environments.",
           "Applies to PROVIDERS (develop/place on market), DEPLOYERS (use under their authority), importers, distributors — extraterritorial: applies if output is used in the EU, wherever the provider sits.",
-          "Exclusions: military/defence/national-security use, pure scientific R&D, and (largely) free-and-open-source components unless high-risk or GPAI.",
+          "Exclusions: military/defence/national-security use, pure scientific R&D, and some free-and-open-source AI. Open-source AI is still subject to Art. 5, Art. 50 and the systemic-risk GPAI duties.",
         ],
       },
       {
@@ -106,7 +109,7 @@ export const STUDY_CONTENT: Partial<Record<Topic, StudyContent>> = {
         points: [
           "Route 1 (Annex I): AI that is a safety component of a product already covered by EU product-safety law (machinery, medical devices, toys, etc.) requiring third-party conformity assessment.",
           "Route 2 (Annex III): the eight listed areas — biometrics; critical infrastructure; education; employment; access to essential private/public services (incl. credit, insurance); law enforcement; migration/asylum/border control; administration of justice & democratic processes.",
-          "Filter: an Annex III system is NOT high-risk if it performs only a narrow procedural task / doesn't materially influence the outcome — but profiling of natural persons is always high-risk.",
+          "Filter (Art. 6(3)): an Annex III system is NOT high-risk if it performs only a narrow procedural or preparatory task and does not replace human assessment, but the provider must document that assessment. Profiling of natural persons is always high-risk.",
         ],
       },
       {
@@ -125,7 +128,7 @@ export const STUDY_CONTENT: Partial<Record<Topic, StudyContent>> = {
         points: [
           "Use in line with the instructions; ensure human oversight by competent persons.",
           "Monitor operation; keep logs; inform the provider/authority of risks or serious incidents.",
-          "Fundamental Rights Impact Assessment (FRIA) for certain deployers (public bodies and some services).",
+          "Fundamental Rights Impact Assessment (FRIA, Art. 27), before first use, for Annex III systems only: deployers that are public-law bodies or private entities providing public services (all Annex III areas except point 2, critical infrastructure), plus ALL deployers of credit-scoring (5(b)) and life/health-insurance (5(c)) systems. Notify the market surveillance authority; a DPIA can be cross-referenced. Applies from 2 December 2027.",
           "Inform affected persons where required; cooperate with authorities.",
         ],
       },
@@ -169,11 +172,25 @@ export const STUDY_CONTENT: Partial<Record<Topic, StudyContent>> = {
         ],
       },
       {
+        heading: "Digital Omnibus on AI — Regulation (EU) 2026/1744 (in force 27 July 2026)",
+        points: [
+          "Article 4 AI literacy: 'take measures to support' replaces 'ensure a sufficient level'.",
+          "New Article 4a is the legal gateway to process special-category personal data for bias detection and correction. It replaces the deleted Article 10(5). It covers providers of high-risk systems and, exceptionally, providers and deployers of other systems, only where strictly necessary and with safeguards (no transfer to other parties, deletion once the bias is corrected, records of necessity).",
+          "Article 113: Chapter III high-risk duties now apply from 2 December 2027 (Annex III) and 2 August 2028 (Annex I).",
+          "Articles 75a-75d: AI Office supervisory powers over Art. 75(1) operators.",
+          "New prohibitions (Art. 5(1)(ba),(bb), from 2 December 2026): AI generating child sexual abuse material or non-consensual intimate content of identifiable persons.",
+          "Open-source AI is NOT exempt from Art. 5, Art. 50 transparency or systemic-risk GPAI duties.",
+          "Article 6(3): an Annex III system that does only a narrow procedural or preparatory task and does not replace human assessment is not high-risk, but the provider must document that assessment, and profiling of natural persons is always high-risk.",
+          "Article 3(1): systems that only optimise mathematically or apply fixed rules do not infer, so are not AI systems.",
+        ],
+      },
+      {
         heading: "Interplay with other law (AD8)",
         points: [
           "GDPR still applies in full to personal-data processing by AI; the AI Act is additional, not a replacement.",
+          "When the controller is an EU institution, body, office or agency, Regulation (EU) 2018/1725 applies instead of the GDPR, and the EDPS supervises. Its lawful grounds are Art. 5(1)(a)-(e) only, with no legitimate-interest ground.",
           "AI Act lex specialis for AI systems; sectoral law (medical devices MDR, machinery) integrates via Annex I.",
-          "The (proposed) AI Liability Directive + revised Product Liability Directive address civil liability — separate from the AI Act's public-enforcement regime.",
+          "Civil liability: the new Product Liability Directive (EU) 2024/2853 treats software, including AI, as a product (Art. 4), counts post-market learning in defectiveness (Art. 7), allows evidence disclosure (Art. 9) and presumptions (Art. 10), and applies to products placed on the market after 9 December 2026. The AI Liability Directive proposal was withdrawn.",
           "Fundamental Rights: the Act operationalises the Charter; FRIA links high-risk deployment to rights impact.",
         ],
       },
@@ -190,16 +207,18 @@ export const STUDY_CONTENT: Partial<Record<Topic, StudyContent>> = {
         heading: "Key dates (verify exact)",
         points: [
           "Entry into force: 1 August 2024.",
-          "Prohibitions (Art. 5): apply from ~February 2025 (6 months).",
-          "GPAI obligations: from ~August 2025 (12 months).",
-          "High-risk (Annex III) obligations: from ~August 2026 (24 months).",
-          "High-risk as safety components under Annex I: ~August 2027 (36 months). Confirm each date against the Act.",
+          "Prohibitions (Art. 5) and AI literacy (Art. 4): 2 February 2025.",
+          "GPAI obligations: 2 August 2025.",
+          "General application and Article 50 transparency: 2 August 2026 (systems already on the market had until 2 December 2026 for Art. 50(2) marking).",
+          "High-risk (Annex III, Art. 6(2)) requirements: 2 December 2027, as amended by Reg. (EU) 2026/1744 (originally 2 August 2026).",
+          "High-risk (Annex I, Art. 6(1)) requirements: 2 August 2028, as amended (originally 2 August 2027).",
+          "New prohibitions on AI-generated child sexual abuse material and non-consensual intimate content (Art. 5(1)(ba),(bb)): from 2 December 2026.",
         ],
       },
       {
         heading: "AI literacy, data governance, records and explanation (Annex II duties 2(d), 2(f))",
         points: [
-          "AI literacy (Article 4): providers and deployers must take measures to ensure a sufficient level of AI literacy of their staff and others operating AI systems on their behalf. Applies from 2 February 2025, alongside the prohibitions.",
+          "AI literacy (Article 4), as amended by Regulation (EU) 2026/1744: providers and deployers must take measures to SUPPORT the development of AI literacy of their staff and others operating AI systems on their behalf. They need not guarantee a specific level; the Commission and Member States support and facilitate. The earlier wording ('ensure a sufficient level') is superseded. Applies from 2 February 2025, alongside the prohibitions.",
           "Data and data governance (Article 10): training, validation and testing data for high-risk systems must be relevant, sufficiently representative and, to the best extent possible, free of errors and complete. Governance covers design choices, data origin, preparation, and bias examination.",
           "Technical documentation (Article 11) and record-keeping (Article 12): high-risk systems must be documented and must log events automatically over their lifetime, which supports traceability and auditing.",
           "Right to explanation (Article 86): a person affected by a decision based mainly on a high-risk system's output, with legal or similarly significant effects, may ask the deployer for a clear explanation of the system's role in the decision.",
@@ -207,7 +226,7 @@ export const STUDY_CONTENT: Partial<Record<Topic, StudyContent>> = {
       },
     ],
     flashcards: [
-      { front: "What does AI literacy (Article 4) require?", back: "Providers and deployers must ensure a sufficient level of AI literacy among staff operating AI systems. Applies from 2 Feb 2025." },
+      { front: "What does AI literacy (Article 4) require?", back: "Since Reg. (EU) 2026/1744, providers and deployers must take measures to SUPPORT AI literacy of their staff (the old 'ensure a sufficient level' wording is superseded). Applies from 2 Feb 2025." },
       { front: "What must training data for high-risk systems be (Art. 10)?", back: "Relevant, sufficiently representative and, as far as possible, free of errors and complete; subject to bias examination." },
       { front: "Which articles cover technical documentation and automatic logging?", back: "Article 11 (technical documentation) and Article 12 (record-keeping)." },
       { front: "What does Article 86 give an affected person?", back: "A right to a clear explanation from the deployer of the high-risk system's role in a decision with significant effects on them." },
@@ -225,7 +244,7 @@ export const STUDY_CONTENT: Partial<Record<Topic, StudyContent>> = {
       { front: "Who are 'providers' vs 'deployers'?", back: "Providers develop/place the system on the market; deployers use it under their own authority." },
       { front: "Does the AI Act apply outside the EU?", back: "Yes — extraterritorial: it applies if the system's output is used in the EU." },
       { front: "What must synthetic/AI content carry (Art. 50)?", back: "A machine-readable mark that it is AI-generated; deepfakes must be disclosed." },
-      { front: "What is a FRIA?", back: "Fundamental Rights Impact Assessment — required of certain high-risk deployers (public bodies, some services)." },
+      { front: "What is a FRIA?", back: "Fundamental Rights Impact Assessment (Art. 27) — before first use, for Annex III systems: public-law bodies and private public-service providers (except Annex III point 2), and all deployers of credit-scoring and life/health-insurance systems. From 2 Dec 2027." },
       { front: "Penalty for other (non-Art.5) obligation breaches?", back: "Up to €15m or 3% of worldwide annual turnover." },
       { front: "Which uses are excluded from the AI Act?", back: "Military/defence/national security, pure scientific R&D, and (largely) FOSS unless high-risk/GPAI." },
       { front: "What definition of 'AI system' does the Act align with?", back: "The OECD definition — a machine-based system that infers from inputs how to generate outputs influencing environments." },
@@ -383,6 +402,17 @@ export const STUDY_CONTENT: Partial<Record<Topic, StudyContent>> = {
     verifyAgainst: "'Attention Is All You Need' (Vaswani et al., 2017) for transformers; current vendor docs for RAG/agents.",
     concepts: [
       {
+        heading: "AI security references (NIST AI 100-2, OWASP LLM 2025, ENISA)",
+        points: [
+          "NIST AI 100-2 (2025) adversarial-ML taxonomy: evasion (inference-time perturbation), poisoning (training-time, incl. backdoors), privacy attacks (membership inference, extraction), plus generative-AI attacks: direct prompt injection (the user) and indirect prompt injection (hostile content in retrieved or third-party data).",
+          "OWASP Top 10 for LLM Applications 2025: LLM01 Prompt Injection, LLM02 Sensitive Information Disclosure, LLM03 Supply Chain, LLM04 Data and Model Poisoning, LLM05 Improper Output Handling, LLM06 Excessive Agency, LLM07 System Prompt Leakage, LLM08 Vector and Embedding Weaknesses, LLM09 Misinformation, LLM10 Unbounded Consumption.",
+          "ENISA frames AI cybersecurity in three layers: cybersecurity foundations, AI-specific measures, sector-specific practices.",
+          "Controls: treat retrieved text as untrusted data, least-privilege tools, human approval gates for consequential actions, provenance and grounding of answers.",
+          "Choosing a technique: prompting changes instructions; RAG adds fresh or private knowledge at query time; fine-tuning changes behaviour or format; agents add tool use and need approval gates.",
+          "EU institutions follow the EDPS generative-AI orientations and Regulation (EU) 2018/1725.",
+        ],
+      },
+      {
         heading: "Transformers & LLMs",
         points: [
           "The transformer (2017) is built on SELF-ATTENTION — each token attends to all others, capturing context.",
@@ -522,6 +552,15 @@ export const STUDY_CONTENT: Partial<Record<Topic, StudyContent>> = {
     verifyAgainst: "Google's 'MLOps: Continuous delivery and automation pipelines in ML' and standard MLOps references.",
     concepts: [
       {
+        heading: "Audit artefacts, standards and data governance",
+        points: [
+          "High-risk audit artefacts: Art. 12 automatic logs, Art. 19 log retention (at least six months), Art. 17 quality management system, Art. 72 post-market monitoring plan, Art. 73 serious-incident reporting.",
+          "NIST SP 800-218A: secure software development practices for generative AI and dual-use foundation models (an SSDF community profile). NIST SP 800-145 defines cloud computing; SP 800-144 covers public-cloud security and the shared-responsibility split between provider and customer.",
+          "AI Act Art. 10: training, validation and testing data relevant, sufficiently representative and, to the best extent possible, free of errors and complete.",
+          "Data Act (Reg. 2023/2854): access to data generated by connected products and related services. Data Governance Act (Reg. 2022/868): re-use of protected public-sector data, data intermediaries, data altruism. Neither replaces the GDPR.",
+        ],
+      },
+      {
         heading: "The model lifecycle",
         points: [
           "Data collection → preparation → training → evaluation → deployment → monitoring → retraining.",
@@ -640,6 +679,24 @@ export const STUDY_CONTENT: Partial<Record<Topic, StudyContent>> = {
         ],
       },
       {
+        heading: "Structure of the Ethics Guidelines (do not mix the counts)",
+        points: [
+          "THREE components: lawful, ethical, robust.",
+          "FOUR ethical principles: respect for human autonomy, prevention of harm, fairness, explicability.",
+          "SEVEN key requirements (listed above) — these are requirements, not principles.",
+          "ALTAI (2020) is the self-assessment list built on the seven requirements.",
+        ],
+      },
+      {
+        heading: "Personal data in AI for EU institutions",
+        points: [
+          "EU institutions, bodies, offices and agencies are bound by Regulation (EU) 2018/1725, supervised by the EDPS — not the GDPR. Lawful grounds are Art. 5(1)(a)-(e) only, with no legitimate-interest ground; Art. 24 mirrors GDPR Art. 22 on solely automated decisions.",
+          "EDPB Opinion 28/2024: whether an AI model is anonymous is assessed case by case; for GDPR controllers, legitimate interest is a three-step test (legitimate interest, necessity, balancing).",
+          "Bias detection with special-category data: AI Act Art. 4a (not the deleted Art. 10(5)).",
+          "Risk-management frameworks: NIST AI RMF 1.0 (Govern, Map, Measure, Manage); NIST AI 600-1 is the voluntary generative-AI profile; NIST SP 1270 names systemic, computational/statistical and human-cognitive bias.",
+        ],
+      },
+      {
         heading: "Explainability (XAI)",
         points: [
           "XAI = the ability to give human-understandable reasons for a model's outputs.",
@@ -744,6 +801,17 @@ export const STUDY_CONTENT: Partial<Record<Topic, StudyContent>> = {
     verifyAgainst: "The AI Act recitals (rationale) and EU institutional sources on digital policy.",
     concepts: [
       {
+        heading: "2024-2025 EU AI policy documents",
+        points: [
+          "EuroHPC Regulation (EU) 2024/1732 enabled AI Factories.",
+          "AI Continent Action Plan, COM(2025) 165: AI Factories, AI Gigafactories, InvestAI.",
+          "Apply AI Strategy, COM(2025) 723: 'AI first' policy for uptake in public and private sectors.",
+          "AI-in-Science Strategy, COM(2025) 724: RAISE (Resource for AI Science in Europe).",
+          "Interoperable Europe Act, Regulation (EU) 2024/903: cross-border interoperability of public services.",
+          "Product liability: Directive (EU) 2024/2853 applies to products placed on the market after 9 December 2026. Software is a product (Art. 4); free/open-source software supplied outside a commercial activity is excluded (Art. 2(2)); a party that substantially modifies a product is treated as its manufacturer (Art. 8); the development-risk defence is Art. 11(1)(e) with Member State derogations in Art. 18; limitation 3 years from awareness (Art. 16); expiry 10 years, or 25 years for latent personal injury (Art. 17).",
+        ],
+      },
+      {
         heading: "Why a Regulation (not national rules)",
         points: [
           "A REGULATION applies directly and uniformly across all Member States — no transposition needed.",
@@ -783,7 +851,7 @@ export const STUDY_CONTENT: Partial<Record<Topic, StudyContent>> = {
         heading: "Legal instruments",
         points: [
           "REGULATION: binding, directly applicable in all MS, no transposition (the AI Act, GDPR).",
-          "DIRECTIVE: binding as to the result; MS transpose into national law (e.g. the proposed AI Liability Directive).",
+          "DIRECTIVE: binding as to the result; MS transpose into national law (e.g. Product Liability Directive (EU) 2024/2853).",
           "DECISION: binding on those addressed. Recommendations/opinions: non-binding ('soft law').",
           "Standards (CEN/CENELEC): harmonised technical standards give a presumption of conformity.",
         ],

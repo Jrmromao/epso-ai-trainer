@@ -9,6 +9,7 @@ import {
   TOPIC_LABELS,
   isNumerical,
 } from "@/lib/types";
+import { CORE_LEGAL_RULES, FIELD_ANATOMY_RULES, blockCoverageNote, supersededLawReason, parseBlock, BLOCK_TAG_RULE } from "@/lib/legalGroundTruth";
 import { evaluateExpression } from "@/lib/calcEval";
 
 // Runtime validation for LLM-generated questions. The LLM is untrusted output:
@@ -451,6 +452,12 @@ export function validateQuestion(raw: unknown, topic: Topic, difficulty: Difficu
   if (q.answer === "E" && !hasE) return null;
   if (typeof q.explanation !== "string" || !q.explanation.trim()) return null;
 
+  // Field items only: drop items whose KEY states pre-amendment law as correct.
+  if (topic !== "verbal" && topic !== "verbal-rc" && topic !== "numerical") {
+    const keyText = typeof choices[q.answer as string] === "string" ? (choices[q.answer as string] as string) : "";
+    if (supersededLawReason(q.stem, keyText)) return null;
+  }
+
   const builtChoices: Choices = {
     A: (A as string).trim(),
     B: (B as string).trim(),
@@ -469,6 +476,7 @@ export function validateQuestion(raw: unknown, topic: Topic, difficulty: Difficu
     choices: builtChoices,
     answer: q.answer,
     explanation: q.explanation.trim(),
+    ...(parseBlock(q.block) !== undefined && topic !== "verbal" && topic !== "verbal-rc" && topic !== "numerical" ? { block: parseBlock(q.block)! } : {}),
     ...(parseOptionNotes(q.optionNotes, builtChoices) ? { optionNotes: parseOptionNotes(q.optionNotes, builtChoices)! } : {}),
   };
 
@@ -817,7 +825,7 @@ const TOPIC_FOCUS: Partial<Record<Topic, string>> = {
   mlops:
     "Focus on model lifecycle, CI/CD for models, model registry, monitoring, data/concept drift, retraining, data preparation pipelines (validation, quality, lineage, training-serving skew, poisoning), and testing/QA of AI systems (data tests, regression tests, shadow/canary rollout).",
   "trustworthy-ai":
-    "Focus on the 7 Trustworthy-AI principles, explainability (XAI), fairness/bias, robustness, human oversight, the GDPR Article 22 link, data protection in AI systems, and traceability, auditability and reproducibility of results used as evidence.",
+    "Focus on the HLEG Ethics Guidelines structure (3 components: lawful, ethical, robust; 4 ethical principles; 7 key requirements — never call the 7 requirements 'principles'), ALTAI, NIST AI RMF, explainability (XAI), fairness/bias, robustness, human oversight, the GDPR Article 22 link, data protection in AI systems, and traceability, auditability and reproducibility of results used as evidence.",
   policy:
     "Focus on EU AI governance, the GPAI ecosystem, societal impact, the AI Office's role, AI policy/enforcement in an EU-institutional context, model benchmarks and capability/risk evaluation (limits of benchmarks, red-teaming), AI procurement and contract requirements, and assessing public and private AI strategies.",
 };
@@ -1066,13 +1074,19 @@ export function buildGenerationPrompt(
     ? "Output ONLY a JSON object of the form " +
       '{"questions":[{"stem":string,"table":{"caption":string,"headers":string[],"rows":string[][]}|null,' +
       '"choices":{"A":string,"B":string,"C":string,"D":string},' +
-      '"answer":"A"|"B"|"C"|"D","difficulty":"easy"|"medium"|"hard","language":string,"explanation":string,' +
+      '"answer":"A"|"B"|"C"|"D","difficulty":"easy"|"medium"|"hard","language":string,"block":number|null,"explanation":string,' +
       '"optionNotes":{"A":{"verdict":"true"|"false","note":string,"rank":number},"B":{...},"C":{...},"D":{...}}' +
       '}]}. Include "table" ONLY for exhibit items; omit it or set null otherwise. No prose outside the JSON.'
     : "Output ONLY a JSON object of the form " +
       '{"questions":[{"stem":string,"choices":{"A":string,"B":string,"C":string,"D":string},' +
       '"answer":"A"|"B"|"C"|"D","difficulty":"easy"|"medium"|"hard","language":string,"explanation":string' +
       "}]}. No prose outside the JSON.";
+
+  // Field items get the amended-law ground truth, the 3-fact anatomy, the
+  // distractor taxonomy and the syllabus-block facts for this topic.
+  const fieldLegalNote = isFieldTopic
+    ? CORE_LEGAL_RULES + FIELD_ANATOMY_RULES + BLOCK_TAG_RULE + blockCoverageNote(topic)
+    : "";
 
   const system =
     "You are a senior EPSO competition question author writing for EPSO/AD/430/26 " +
@@ -1090,6 +1104,7 @@ export function buildGenerationPrompt(
     pairedNote +
     optionNotesNote +
     ANTI_TELL_RULES +
+    fieldLegalNote +
     verbalNote +
     languageNote;
 
@@ -1548,7 +1563,12 @@ export function buildCritiquePrompt(
     preserve +
     " Output ONLY the revised JSON in the same shape as the input " +
     '({"questions":[...]}), no prose.' +
-    ANTI_TELL_RULES;
+    ANTI_TELL_RULES +
+    (topic === "verbal" || topic === "verbal-rc"
+      ? ""
+      : CORE_LEGAL_RULES +
+        " If a draft states pre-amendment law as correct, fix the question so the" +
+        " amended rule is correct and the old rule is a distractor. Keep the keyed letter.");
 
   const user =
     "Harden these draft questions. Return the same number of questions in the " +
