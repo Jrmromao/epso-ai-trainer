@@ -93,6 +93,12 @@ export interface NumericalQuestion extends BaseQuestion {
   topic: "numerical";
   workedSolution: string;
   steps?: string[];
+  /**
+   * One arithmetic expression that evaluates to the correct option's value
+   * (decimal point, + - × ÷ ^ and brackets only). The server evaluates it and
+   * discards the question when the result does not match the keyed option.
+   */
+  answerExpression?: string;
 }
 
 export type Question = BaseQuestion | NumericalQuestion;

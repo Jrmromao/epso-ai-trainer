@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import ExamTools from "@/components/ExamTools";
+import OptionCard, { type OptionState } from "@/components/OptionCard";
 import type { ChoiceKey, Difficulty, Question, QuestionLanguage } from "@/lib/types";
 import { type AbstractDifficulty, type AbstractQuestion, generateAbstractQuestion } from "@/lib/abstractReasoning";
 import AbstractPanel from "@/components/AbstractPanel";
@@ -456,22 +457,22 @@ function McqQ({ q, chosen, onPick, revealIdx }: { q: Question; chosen: number | 
   return (
     <div>
       {q.table && <QuestionTableView table={q.table} />}
-      <p className="mt-2 whitespace-pre-line font-medium">{q.stem}</p>
-      <div className="mt-3 space-y-2">
+      <p className="mt-4 whitespace-pre-line text-base">{q.stem}</p>
+      <div className="mt-5 space-y-3" role="radiogroup">
         {keys.map((k, i) => {
-          let cls = "border-neutral-300 bg-white hover:border-neutral-900";
-          if (revealed && i === revealIdx) cls = "border-green-500 bg-green-50";
-          else if (revealed && i === chosen) cls = "border-red-500 bg-red-50";
-          else if (!revealed && chosen === i) cls = "border-neutral-900 ring-2 ring-neutral-900";
+          let state: OptionState = "idle";
+          if (revealed && i === revealIdx) state = "correct";
+          else if (revealed && i === chosen) state = "wrong";
+          else if (!revealed && chosen === i) state = "selected";
           return (
-            <button
+            <OptionCard
               key={k}
+              letter={OPTION_LETTERS[i]}
+              label={q.choices[k] ?? ""}
+              state={state}
               disabled={revealed}
               onClick={() => onPick(i)}
-              className={`block w-full rounded border p-3 text-left transition ${cls}`}
-            >
-              <span className="font-semibold">{OPTION_LETTERS[i]}.</span> {q.choices[k]}
-            </button>
+            />
           );
         })}
       </div>

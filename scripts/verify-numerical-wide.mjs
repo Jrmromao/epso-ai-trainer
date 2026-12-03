@@ -26,7 +26,7 @@ if (q) {
   check("no wrong option equals the answer", others.every((v) => v !== num(q.choices[q.answer])));
   check("has a near-miss within 0.1%", others.some((v) => Math.abs(v - expected) / expected < 0.001));
   check("all five options numeric", Object.values(q.choices).every((v) => Number.isFinite(num(v))));
-  const v = validateQuestion({ ...q }, "numerical", "medium", "pt-PT");
+  const v = validateQuestion({ ...q, answerExpression: "5.006907*81250+5.541017*45120" }, "numerical", "medium", "pt-PT");
   check("passes validateQuestion (numeric E allowed)", v !== null);
   check("validated answer still the correct value", v !== null && Math.abs(num(v.choices[v.answer]) - expected) < 0.001);
 }
@@ -45,6 +45,6 @@ if (c) {
   check("all five options are the named mistakes (and the answer)", got.every((v, i) => Math.abs(v - exp[i]) < 0.011), got.join(" | "));
   check("keyed answer is value / 1.12", Math.abs(n(c.choices[c.answer]) - want.ans) < 0.011);
   check("company table rectangular", c.table.rows.every((r) => r.length === c.table.headers.length));
-  check("company item validates", validateQuestion({ ...c }, "numerical", "medium", "pt-PT") !== null);
+  check("company item validates", validateQuestion({ ...c, answerExpression: "1203.5/1.12" }, "numerical", "medium", "pt-PT") !== null);
 }
 process.exit(fail ? 1 : 0);

@@ -9,6 +9,7 @@ import {
   TOPIC_LABELS,
   isNumerical,
 } from "@/lib/types";
+import { evaluateExpression } from "@/lib/calcEval";
 
 // Runtime validation for LLM-generated questions. The LLM is untrusted output:
 // anything that doesn't match the exact MCQ shape is rejected (caller falls
@@ -108,6 +109,51 @@ function pureFractionValue(s: string): number | null {
   const den = Number(m[2]);
   if (!den) return null;
   return Number(m[1]) / den;
+}
+
+// Server-side check of an LLM answer key. The model supplies an arithmetic
+// expression for the correct value; we evaluate it ourselves and require that
+// (a) the keyed option is the option closest to the result and (b) it lies
+// within rounding of it. Catches keys the model computed wrongly, which the
+// worked-solution check cannot (it only compares the key with the model's own
+// last number). Tolerance: 3% for a fraction option (ratio items), else the
+// larger of 0.06% and half a unit of the key's last printed decimal.
+export function answerExpressionMatches(expression: unknown, choices: Choices, answer: ChoiceKey): boolean {
+  if (typeof expression !== "string" || !expression.trim()) return false;
+  const value = evaluateExpression(expression.replace(/,/g, "."));
+  if (value === null) return false;
+
+  const nearest = (label: unknown): { dist: number; cand: number } | null => {
+    if (typeof label !== "string") return null;
+    const cands = parseNumericCandidates(label);
+    if (cands.length === 0) return null;
+    let best = { dist: Infinity, cand: cands[0] };
+    for (const c of cands) {
+      const d = Math.abs(c - value);
+      if (d < best.dist) best = { dist: d, cand: c };
+    }
+    return best;
+  };
+
+  const key = nearest(choices[answer]);
+  if (key === null) return false;
+  const label = (choices[answer] as string).replace(/[\u2212\u2013\u2014]/g, "-");
+  const isFraction = pureFractionValue(label.trim()) !== null;
+  const decimals = (() => {
+    const m = label.match(/[.,](\d{1,4})(?!\d)(?!.*\d)/);
+    return m ? m[1].length : 0;
+  })();
+  const tol = isFraction
+    ? 0.03 * Math.abs(key.cand)
+    : Math.max(0.0006 * Math.abs(key.cand), 0.5 * Math.pow(10, -decimals) * 1.0001);
+  if (key.dist > tol) return false;
+
+  for (const k of CHOICE_KEYS) {
+    if (k === answer) continue;
+    const other = nearest(choices[k]);
+    if (other !== null && other.dist < key.dist) return false;
+  }
+  return true;
 }
 
 // Returns [] if no number present (e.g. "Cannot be determined").
@@ -464,6 +510,17 @@ export function validateQuestion(raw: unknown, topic: Topic, difficulty: Difficu
     );
     if (reconciledAnswer === null) return null;
 
+    // Independent answer-key check: when the keyed option is a number, the model
+    // must have supplied an expression that evaluates to it (see
+    // answerExpressionMatches). A missing or non-matching expression drops the
+    // item. A keyed "Cannot be determined" has no value to check.
+    const keyedIsNumeric = parseNumericCandidates((builtChoices[reconciledAnswer] as string) ?? "").length > 0;
+    const answerExpression =
+      typeof q.answerExpression === "string" && q.answerExpression.trim() ? q.answerExpression.trim() : undefined;
+    if (keyedIsNumeric && !answerExpressionMatches(answerExpression, builtChoices, reconciledAnswer)) {
+      return null;
+    }
+
     // SEPARATION backstop: drop items where the correct option is a rounding
     // coin-flip against another option (ambiguous — not a fair test item).
     if (hasAmbiguousNumericOptions(builtChoices, reconciledAnswer)) return null;
@@ -474,6 +531,7 @@ export function validateQuestion(raw: unknown, topic: Topic, difficulty: Difficu
       answer: reconciledAnswer,
       workedSolution: q.workedSolution.trim(),
       ...(steps ? { steps } : {}),
+      ...(answerExpression ? { answerExpression } : {}),
     };
   }
 
@@ -751,17 +809,17 @@ export function balanceQuestionPositions(questions: Question[], prevSlot: Choice
 // Per-topic focus hints steer the model toward what the real exam tests.
 const TOPIC_FOCUS: Partial<Record<Topic, string>> = {
   "ai-act":
-    "Focus on Article 5 prohibited practices, Annex III high-risk categories, GPAI/systemic-risk obligations (FLOPs threshold), the AI Office, penalty tiers, and the phased application timeline. Cite specific Articles/Annexes in explanations.",
+    "Focus on Article 5 prohibited practices, Annex III high-risk categories, GPAI/systemic-risk obligations (FLOPs threshold), the AI Office, penalty tiers, and the phased application timeline. Also cover AI literacy (Article 4), data governance (Article 10), documentation and record-keeping (Articles 11-12) and the right to explanation (Article 86). Cite specific Articles/Annexes in explanations.",
   "ml-fundamentals":
-    "Focus on supervised/unsupervised/reinforcement learning, over/underfitting, bias-variance, regularisation, evaluation metrics, and train/validation/test methodology.",
+    "Focus on supervised/unsupervised/reinforcement learning, over/underfitting, bias-variance, regularisation, evaluation metrics, and train/validation/test methodology, plus architecture and model-selection choices at enterprise scale (build vs buy, algorithm trade-offs).",
   "genai-rag":
-    "Focus on LLMs, tokens/embeddings, transformers/self-attention, hallucination, Retrieval-Augmented Generation, vector databases, fine-tuning vs prompting, and agentic AI / tool use.",
+    "Focus on LLMs, tokens/embeddings, transformers/self-attention, hallucination, Retrieval-Augmented Generation, vector databases, fine-tuning vs prompting, agentic AI / tool use, the Model Context Protocol (hosts, clients, servers; tools, resources, prompts), APIs, cloud and interoperability.",
   mlops:
-    "Focus on model lifecycle, CI/CD for models, model registry, monitoring, data/concept drift, retraining, and data pipelines/governance.",
+    "Focus on model lifecycle, CI/CD for models, model registry, monitoring, data/concept drift, retraining, data preparation pipelines (validation, quality, lineage, training-serving skew, poisoning), and testing/QA of AI systems (data tests, regression tests, shadow/canary rollout).",
   "trustworthy-ai":
-    "Focus on the 7 Trustworthy-AI principles, explainability (XAI), fairness/bias, robustness, human oversight, and the GDPR Article 22 link.",
+    "Focus on the 7 Trustworthy-AI principles, explainability (XAI), fairness/bias, robustness, human oversight, the GDPR Article 22 link, data protection in AI systems, and traceability, auditability and reproducibility of results used as evidence.",
   policy:
-    "Focus on EU AI governance, the GPAI ecosystem, societal impact, the AI Office's role, and AI policy/enforcement in an EU-institutional context.",
+    "Focus on EU AI governance, the GPAI ecosystem, societal impact, the AI Office's role, AI policy/enforcement in an EU-institutional context, model benchmarks and capability/risk evaluation (limits of benchmarks, red-teaming), AI procurement and contract requirements, and assessing public and private AI strategies.",
 };
 
 // Per-topic NAMED distractor traps — the specific, high-yield confusions the
@@ -1396,6 +1454,14 @@ function buildNumericalPrompt(count: number, difficulty: Difficulty = "medium", 
     "A-D must not appear in the worked solution.\n" +
     "- Do not write \"the answer is\" followed by a letter anywhere except to " +
     "name the one correct letter. Never name a different letter.\n" +
+    "- answerExpression (required whenever the correct option is a number or " +
+    "fraction): ONE arithmetic expression that evaluates to the exact correct " +
+    "value before rounding. Use only digits, a decimal POINT, + - × ÷ ^ and " +
+    "brackets; no units, words, thousands separators or percent signs (write 8% " +
+    "as 0.08). Build it ONLY from figures printed in the table or stem. Type 1: " +
+    "the ratio, e.g. (456.7/0.0179)/(1043.6/0.0239). Type 3: the empty string. " +
+    "The server evaluates this expression and DISCARDS the item if the result is " +
+    "not the keyed option, so compute it carefully and key the option from it.\n" +
     "- explanation: the correct calculation, and the trap name for each wrong option.\n" +
     "- steps: an ordered array of short calculation steps for learn mode. " +
     "For Type 3, steps state only which input is missing.\n\n" +
@@ -1404,7 +1470,7 @@ function buildNumericalPrompt(count: number, difficulty: Difficulty = "medium", 
     '{"questions":[{"table":{"caption":string,"headers":string[],"rows":string[][]},' +
     '"stem":string,"choices":{"A":string,"B":string,"C":string,"D":string,"E":string},' +
     '"answer":"A"|"B"|"C"|"D"|"E","difficulty":"easy"|"medium"|"hard","language":string,' +
-    '"explanation":string,"workedSolution":string,"steps":string[]}]}. ' +
+    '"explanation":string,"workedSolution":string,"steps":string[],"answerExpression":string}]}. ' +
     "No prose outside the JSON." +
     difficultyNote +
     languageNote;
@@ -1442,6 +1508,9 @@ export function buildCritiquePrompt(
       "other year's percentage, or stopping before the final percentage step. " +
       "Keep each distractor more than 0.5 percentage points away from the " +
       "correct value, and more than about 2% away for large euro amounts. " +
+      "Do not change answerExpression: it must still evaluate to the keyed " +
+      "option's value, so if you edit a distractor leave the keyed option and " +
+      "answerExpression exactly as they are. " +
       "The last token of workedSolution must still equal the keyed option " +
       "(a fraction such as 3/2 for a ratio item). Return the same number of " +
       "questions. Output ONLY the revised JSON ({\"questions\":[...]}), no prose.";

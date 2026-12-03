@@ -49,6 +49,7 @@ const validCompound = {
   ...broken,
   choices: { ...broken.choices, E: "A variação das empresas foi de 32,1%, ou seja, cerca de 1,05 vezes a do ensino superior." },
   answer: "E",
+  answerExpression: "(196340-148620)/148620*100",
 };
 const r3 = validateQuestion(validCompound, "numerical", "hard", "pt-PT");
 check("valid compound item survives", r3 === null ? "NULL" : "KEPT", "KEPT");
@@ -59,6 +60,7 @@ const single = {
   table: { caption: "I&D", headers: ["Setor", "2018", "2023"], rows: [["Empresas", "148 620", "196 340"]] },
   choices: { A: "24,3%", B: "47,7%", C: "30,5%", D: "32,1%", E: "Impossível responder" },
   answer: "D",
+  answerExpression: "(196340-148620)/148620*100",
   explanation: "47 720 / 148 620 = 32,1%.",
   workedSolution: "196 340 − 148 620 = 47 720. 47 720 / 148 620 = 0,321 = 32,1%.",
   difficulty: "hard",
@@ -67,18 +69,20 @@ const single = {
 const r4 = validateQuestion(single, "numerical", "hard", "pt-PT");
 check("valid single-value item survives", r4 === null ? "NULL" : "KEPT", "KEPT");
 
-// 5) Type 1 ratio: option text is the fraction, worked solution ends on it.
+// 5) Type 1 ratio (figures corrected: the earlier fixture's own ratio was 0.42, not 2/3,
+// which the new answer-expression check exposed): option text is the fraction, worked solution ends on it.
 const ratio = {
   stem: "In 2015, what was the approximate ratio of Sweden's GDP to Spain's GDP?",
   table: {
     caption: "R&D",
     headers: ["Country", "R&D (million EUR) 2015", "R&D (% of GDP) 2015"],
-    rows: [["Sweden", "14800", "3.26"], ["Spain", "13250", "1.22"]],
+    rows: [["Sweden", "14800", "3.26"], ["Spain", "13250", "1.95"]],
   },
   choices: { A: "1/3", B: "2/3", C: "3/2", D: "3/1", E: "Cannot be determined" },
   answer: "B",
-  explanation: "Sweden base = 14800/0.0326; Spain base = 13250/0.0122; ratio ≈ 2/3.",
-  workedSolution: "Sweden GDP = 14800 / 0.0326 ≈ 454000. Spain GDP = 13250 / 0.0122 ≈ 1086000. Ratio ≈ 454000 / 1086000 ≈ 2/3",
+  answerExpression: "(14800/0.0326)/(13250/0.0195)",
+  explanation: "Sweden base = 14800/0.0326; Spain base = 13250/0.0195; ratio ≈ 2/3.",
+  workedSolution: "Sweden GDP = 14800 / 0.0326 ≈ 454000. Spain GDP = 13250 / 0.0195 ≈ 679000. Ratio ≈ 454000 / 679000 ≈ 2/3",
   difficulty: "medium",
   language: "en",
 };

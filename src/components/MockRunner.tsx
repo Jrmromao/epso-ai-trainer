@@ -16,6 +16,7 @@ import { useProgress } from "@/lib/useProgress";
 import { useTestReview } from "@/lib/useTestReview";
 import { llmHeaders } from "@/lib/userKey";
 import ExamTools from "@/components/ExamTools";
+import OptionCard, { type OptionState } from "@/components/OptionCard";
 import QuestionTableView from "@/components/QuestionTableView";
 import QuestionTimer from "@/components/QuestionTimer";
 import PerformanceByTopic from "@/components/PerformanceByTopic";
@@ -286,30 +287,29 @@ export default function MockRunner({
           {badge.label}
         </span>
       </div>
-      <p className="mt-2 whitespace-pre-line font-medium">{current.stem}</p>
+      <p className="mt-4 whitespace-pre-line text-base">{current.stem}</p>
 
       <ExamTools calculator={topic === "numerical"} />
 
-      <div className="mt-4 space-y-2">
+      <div className="mt-5 space-y-3" role="radiogroup">
         {CHOICE_KEYS.map((k) => {
           const label = current.choices[k];
           if (!label || label === "-" || label === "(unused)") return null;
           const isAnswer = k === current.answer;
           const isPick = k === chosen;
-          let cls = "border-neutral-300 bg-white hover:border-neutral-900";
-          if (revealed && isAnswer) cls = "border-green-500 bg-green-50";
-          else if (revealed && isPick && !isAnswer) cls = "border-red-500 bg-red-50";
+          let state: OptionState = "idle";
+          if (revealed && isAnswer) state = "correct";
+          else if (revealed && isPick && !isAnswer) state = "wrong";
+          else if (!revealed && isPick) state = "selected";
           return (
-            <button
+            <OptionCard
               key={k}
+              letter={k}
+              label={label}
+              state={state}
               disabled={revealed}
               onClick={() => setChosen(k)}
-              className={`block w-full rounded border p-3 text-left transition ${cls} ${
-                !revealed && isPick ? "ring-2 ring-neutral-900" : ""
-              }`}
-            >
-              <span className="font-semibold">{k}.</span> {label}
-            </button>
+            />
           );
         })}
       </div>
