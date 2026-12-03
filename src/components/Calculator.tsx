@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { evaluateExpression, formatResult, toggleLastSign } from "@/lib/calcEval";
+import { keyToAction } from "@/lib/calcKeys";
 
 // On-screen calculator modelled on the one in the real EPSO numerical test:
 // expression entry with parentheses, x^y, square root, +/-, backspace, AC and
@@ -69,17 +70,14 @@ export default function Calculator({ showHeader = true, floating = false }: { sh
   }
 
   function onKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
-    const k = e.key;
-    if (/^[0-9.()]$/.test(k)) append(k);
-    else if (k === "+" || k === "-" || k === "^") append(k);
-    else if (k === "*" || k === "x") append("×");
-    else if (k === "/") append("÷");
-    else if (k === "Enter" || k === "=") equals();
-    else if (k === "Backspace") backspace();
-    else if (k === "Escape") clearAll();
-    else if (k === "ArrowUp") browse(-1);
-    else if (k === "ArrowDown") browse(1);
-    else return;
+    const action = keyToAction(e.key, { ctrl: e.ctrlKey, meta: e.metaKey, alt: e.altKey });
+    if (!action) return;
+    if (action.type === "append") append(action.token);
+    else if (action.type === "equals") equals();
+    else if (action.type === "backspace") backspace();
+    else if (action.type === "clear") clearAll();
+    else if (action.type === "previous") browse(-1);
+    else browse(1);
     e.preventDefault();
   }
 

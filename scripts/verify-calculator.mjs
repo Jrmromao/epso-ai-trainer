@@ -28,4 +28,17 @@ check("overlong input rejected", evaluateExpression("1+".repeat(200) + "1") === 
 check("± wraps trailing number", toggleLastSign("5+3") === "5+(-3)");
 check("± unwraps", toggleLastSign("5+(-3)") === "5+3");
 check("± on empty is a no-op", toggleLastSign("") === "");
+
+// Keyboard mapping
+import { keyToAction } from "../src/lib/calcKeys.ts";
+const tok = (k, m) => { const a = keyToAction(k, m); return a && a.type === "append" ? a.token : a && a.type; };
+check("digits and brackets map to themselves", tok("7") === "7" && tok("(") === "(" && tok(")") === ")");
+check("+ - ^ . map to themselves", tok("+") === "+" && tok("-") === "-" && tok("^") === "^" && tok(".") === ".");
+check("* and x map to ×, / to ÷", tok("*") === "×" && tok("x") === "×" && tok("/") === "÷");
+check("decimal comma (pt keyboard) maps to a point", tok(",") === ".");
+check("r maps to the square root", tok("r") === "√");
+check("Enter and = evaluate", tok("Enter") === "equals" && tok("=") === "equals");
+check("Backspace, Escape, arrows", tok("Backspace") === "backspace" && tok("Escape") === "clear" && tok("ArrowUp") === "previous" && tok("ArrowDown") === "next");
+check("letters and F-keys are ignored", keyToAction("a") === null && keyToAction("F5") === null && keyToAction("Tab") === null);
+check("Ctrl/Cmd combinations are left alone", keyToAction("c", { ctrl: true }) === null && keyToAction("v", { meta: true }) === null && keyToAction("5", { ctrl: true }) === null);
 process.exit(fail ? 1 : 0);

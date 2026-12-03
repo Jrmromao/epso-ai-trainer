@@ -4,9 +4,10 @@ import { useState } from "react";
 import Calculator from "@/components/Calculator";
 import FloatingPanel from "@/components/FloatingPanel";
 
-// Calculator (a draggable floating window) + scratchpad strip for timed sessions. Panels are hidden with CSS,
-// not unmounted, so the calculator history and the scratchpad text survive
-// question changes and toggling. The real EPSO numerical test provides a
+// Calculator and scratchpad for timed sessions, each a draggable floating
+// window opened from a button. Panels are hidden with CSS, not unmounted, so
+// the calculator history and the scratchpad text survive question changes and
+// toggling. The real EPSO numerical test provides a
 // calculator; the scratchpad stands in for the rough paper allowed at the centre.
 
 export default function ExamTools({ calculator = true }: { calculator?: boolean }) {
@@ -34,25 +35,28 @@ export default function ExamTools({ calculator = true }: { calculator?: boolean 
           <Calculator showHeader={false} floating />
         </FloatingPanel>
       )}
-      <div className="mt-2 flex flex-wrap items-start gap-3">
-        <div className={`${showPad ? "" : "hidden"} min-w-[16rem] flex-1`}>
-          <div className="flex items-center justify-between rounded-t-lg bg-neutral-900 px-3 py-2 text-xs font-semibold tracking-wide text-white">
-            <span>SCRATCHPAD</span>
-            <button onClick={() => setNote("")} className="font-normal text-neutral-300 hover:text-white">
-              Clear
-            </button>
-          </div>
-          <textarea
-            aria-label="Scratchpad"
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            rows={9}
-            spellCheck={false}
-            placeholder="Rough work. Not saved or scored."
-            className="w-full resize-y rounded-b-lg border border-neutral-300 p-2 font-mono text-sm"
-          />
+      <FloatingPanel
+        title="SCRATCHPAD"
+        open={showPad}
+        onClose={() => setShowPad(false)}
+        width={320}
+        offsetFromRight={272}
+      >
+        <div className="flex justify-end border-b border-neutral-200 px-2 py-1">
+          <button onClick={() => setNote("")} className="text-xs text-neutral-500 hover:text-neutral-900">
+            Clear
+          </button>
         </div>
-      </div>
+        <textarea
+          aria-label="Scratchpad"
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          rows={12}
+          spellCheck={false}
+          placeholder="Rough work. Not saved or scored."
+          className="block w-full resize-y rounded-b-lg p-2 font-mono text-sm outline-none"
+        />
+      </FloatingPanel>
     </div>
   );
 }
