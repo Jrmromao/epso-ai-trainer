@@ -20,6 +20,7 @@ import OptionCard, { type OptionState } from "@/components/OptionCard";
 import QuestionTableView from "@/components/QuestionTableView";
 import QuestionTimer from "@/components/QuestionTimer";
 import PerformanceByTopic from "@/components/PerformanceByTopic";
+import BlockVenn from "@/components/BlockVenn";
 import { budgetForTopic } from "@/lib/timing";
 import { clearSession, loadSession, saveRunProgress } from "@/lib/mockSessionStore";
 
@@ -151,6 +152,7 @@ export default function MockRunner({
         correct: current.answer,
         isCorrect: pick === current.answer,
         difficulty: current.difficulty,
+        ...(current.block !== undefined ? { block: current.block } : {}),
         durationMs: Math.max(0, Date.now() - questionStartRef.current),
         // temptingness of the chosen WRONG option (0 = most tempting), when the
         // generator supplied per-option ranks. Omitted for correct answers.
@@ -232,6 +234,7 @@ export default function MockRunner({
           Score: {correct}/{records.length}
         </h2>
         <PerformanceByTopic records={records} />
+        <BlockVenn records={records} />
         {assessing && (
           <p className="mt-3 text-sm text-neutral-500">Analysing your answers…</p>
         )}

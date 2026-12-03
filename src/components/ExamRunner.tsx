@@ -14,6 +14,7 @@ import { useProgress } from "@/lib/useProgress";
 import { useTestReview } from "@/lib/useTestReview";
 import { llmHeaders } from "@/lib/userKey";
 import QuestionTimer from "@/components/QuestionTimer";
+import BlockVenn from "@/components/BlockVenn";
 import { SECONDS_PER_QUESTION } from "@/lib/timing";
 
 const CHOICE_KEYS: ChoiceKey[] = ["A", "B", "C", "D", "E"];
@@ -73,6 +74,7 @@ export default function ExamRunner({
         correct: q.answer,
         isCorrect: chosen === q.answer,
         difficulty: q.difficulty,
+        ...(q.block !== undefined ? { block: q.block } : {}),
       };
     });
     setRecords(recs);
@@ -134,6 +136,7 @@ export default function ExamRunner({
             ({passed ? "PASS" : "BELOW PASS"} — pass mark {PASS_MARK})
           </span>
         </h2>
+        <BlockVenn records={records} />
         {assessment && (
           <div className="mt-4 rounded-lg border border-neutral-200 bg-neutral-50 p-4">
             <p className="font-medium">{assessment.summary}</p>
