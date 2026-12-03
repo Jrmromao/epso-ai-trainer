@@ -70,41 +70,21 @@ export default function StudyExternallyPanel() {
         <li>
           <a
             className="underline"
-            href="https://eu-careers.europa.eu/en/sample-tests/reasoning-tests"
+            href="https://selection.eu-careers.europa.eu/en/specialists-administrators-ad6-ad9"
             target="_blank"
             rel="noreferrer"
           >
-            Reasoning sample tests (verbal / numerical / abstract)
+            Sample tests for Specialists (AD6&ndash;AD9): reasoning, field and written test
           </a>
         </li>
         <li>
           <a
             className="underline"
-            href="https://eu-careers.europa.eu/system/files/2023-10/Sample%20mock-tests%20EPSO%20-%20Part%201%20-%20Reasoning.pdf"
+            href="https://selection.eu-careers.europa.eu/en/selection-procedure/epso-tests"
             target="_blank"
             rel="noreferrer"
           >
-            Reasoning mock &mdash; Part 1 (PDF, new competition model)
-          </a>
-        </li>
-        <li>
-          <a
-            className="underline"
-            href="https://eu-careers.europa.eu/system/files/2023-06/140613%20Sample%20mock-test%20EPSO%20new%20competition%20model.pdf"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Short mock &mdash; 13 items, 1 min each, answers at the end (PDF)
-          </a>
-        </li>
-        <li>
-          <a
-            className="underline"
-            href="https://eu-careers.europa.eu/en/selection-procedure/epso-tests"
-            target="_blank"
-            rel="noreferrer"
-          >
-            EPSO tests overview (per staff category &mdash; see AD6&ndash;AD9)
+            EPSO tests overview (per staff category)
           </a>
         </li>
       </ul>

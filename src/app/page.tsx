@@ -8,6 +8,7 @@ import StudyDashboard from "@/components/StudyDashboard";
 import WeeklyPlan from "@/components/WeeklyPlan";
 import ProgressTools from "@/components/ProgressTools";
 import CompetitionStatus from "@/components/CompetitionStatus";
+import OfficialDocsReminder from "@/components/OfficialDocsReminder";
 
 const FIELD_TOPICS: Topic[] = [
   "ai-act",
@@ -96,6 +97,8 @@ export default function Home() {
       </p>
 
       <CompetitionStatus />
+
+      <OfficialDocsReminder />
 
       <div className="mt-5 rounded-lg border border-neutral-300 bg-white p-4 text-sm">
         <p className="font-semibold">Key dates &amp; pass marks (EPSO/AD/430/26)</p>

@@ -286,21 +286,21 @@ export default function AbstractReasoningTutorial() {
           <li>
             <a
               className="underline"
-              href="https://eu-careers.europa.eu/en/selection-procedure/epso-tests"
+              href="https://selection.eu-careers.europa.eu/en/specialists-administrators-ad6-ad9"
               target="_blank"
               rel="noreferrer"
             >
-              Official EPSO sample tests
+              EPSO sample tests for Specialists (AD6–AD9): reasoning, field and written test
             </a>
           </li>
           <li>
             <a
               className="underline"
-              href="https://eu-careers.europa.eu/system/files/2023-10/Sample%20mock-tests%20EPSO%20-%20Part%201%20-%20Reasoning.pdf"
+              href="https://selection.eu-careers.europa.eu/en/selection-procedure/epso-tests"
               target="_blank"
               rel="noreferrer"
             >
-              Official reasoning mock (PDF, includes abstract figures)
+              EPSO tests overview
             </a>
           </li>
         </ul>
