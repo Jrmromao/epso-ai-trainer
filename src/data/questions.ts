@@ -2115,22 +2115,22 @@ export const SEED_QUESTIONS: Question[] = [
     stem: "Qual foi a variação percentual na produção total de energia renovável entre 2020 e 2022?",
     choices: {
       A: "5,6%",
-      B: "8,1%",
+      B: "10,6%",
       C: "11,3%",
       D: "14,4%",
       E: "Impossível responder",
     },
-    answer: "E",
+    answer: "B",
     explanation:
-      "Total 2020 = 24 + 80 + 56 = 160 TWh. Total 2022 = 36 + 92 + 49 = 177 TWh. Variação = (177 − 160) / 160 = 17/160 ≈ 10,6%. Nenhuma das opções A–D corresponde exatamente a 10,6%; a resposta correta é E — Impossível responder (nenhum valor dado corresponde).",
+      "Total 2020 = 24 + 80 + 56 = 160 TWh. Total 2022 = 36 + 92 + 49 = 177 TWh. Variação = (177 − 160) / 160 = 17/160 ≈ 10,6%. Os dados chegam para calcular o resultado, por isso E (Impossível responder) é falsa.",
     workedSolution:
-      "Total 2020 = 24 + 80 + 56 = 160 TWh. Total 2022 = 36 + 92 + 49 = 177 TWh. Variação % = (177 − 160) / 160 × 100 = 17/160 × 100 ≈ 10,6%. Nenhuma das opções A–D corresponde → E.",
+      "Total 2020 = 24 + 80 + 56 = 160 TWh. Total 2022 = 36 + 92 + 49 = 177 TWh. Variação % = (177 − 160) / 160 × 100 = 17/160 × 100 ≈ 10,6%",
     steps: [
       "Somar as fontes em 2020: 24 + 80 + 56 = 160 TWh.",
       "Somar as fontes em 2022: 36 + 92 + 49 = 177 TWh.",
       "Calcular a variação absoluta: 177 − 160 = 17 TWh.",
       "Calcular a variação percentual: 17 ÷ 160 × 100 ≈ 10,6%.",
-      "10,6% não corresponde a nenhuma das opções A–D → resposta E.",
+      "O resultado, 10,6%, está na opção B.",
     ],
   },
 
