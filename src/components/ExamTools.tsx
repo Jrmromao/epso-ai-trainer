@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import Calculator from "@/components/Calculator";
+import FloatingPanel from "@/components/FloatingPanel";
 
-// Calculator + scratchpad strip for timed sessions. Panels are hidden with CSS,
+// Calculator (a draggable floating window) + scratchpad strip for timed sessions. Panels are hidden with CSS,
 // not unmounted, so the calculator history and the scratchpad text survive
 // question changes and toggling. The real EPSO numerical test provides a
 // calculator; the scratchpad stands in for the rough paper allowed at the centre.
@@ -28,12 +29,12 @@ export default function ExamTools({ calculator = true }: { calculator?: boolean 
           {showPad ? "Hide scratchpad" : "Scratchpad"}
         </button>
       </div>
+      {calculator && (
+        <FloatingPanel title="CALCULATOR" open={showCalc} onClose={() => setShowCalc(false)}>
+          <Calculator showHeader={false} floating />
+        </FloatingPanel>
+      )}
       <div className="mt-2 flex flex-wrap items-start gap-3">
-        {calculator && (
-          <div className={showCalc ? "" : "hidden"}>
-            <Calculator />
-          </div>
-        )}
         <div className={`${showPad ? "" : "hidden"} min-w-[16rem] flex-1`}>
           <div className="flex items-center justify-between rounded-t-lg bg-neutral-900 px-3 py-2 text-xs font-semibold tracking-wide text-white">
             <span>SCRATCHPAD</span>

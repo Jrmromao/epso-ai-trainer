@@ -10,7 +10,7 @@ import { evaluateExpression, formatResult, toggleLastSign } from "@/lib/calcEval
 
 const OPERATORS = "+-×÷^";
 
-export default function Calculator() {
+export default function Calculator({ showHeader = true, floating = false }: { showHeader?: boolean; floating?: boolean }) {
   const [expr, setExpr] = useState("");
   const [result, setResult] = useState<string | null>(null); // shown after "="
   const [history, setHistory] = useState<string[]>([]);
@@ -123,11 +123,13 @@ export default function Calculator() {
       tabIndex={0}
       onKeyDown={onKeyDown}
       aria-label="Calculator"
-      className="w-64 rounded-lg border border-neutral-300 bg-white shadow-sm outline-none focus:ring-2 focus:ring-blue-400"
+      className={floating ? "w-full outline-none focus:ring-2 focus:ring-inset focus:ring-blue-400" : "w-64 rounded-lg border border-neutral-300 bg-white shadow-sm outline-none focus:ring-2 focus:ring-blue-400"}
     >
-      <div className="rounded-t-lg bg-black px-3 py-2 text-center text-xs font-semibold tracking-wide text-white">
-        CALCULATOR
-      </div>
+      {showHeader && (
+        <div className="rounded-t-lg bg-black px-3 py-2 text-center text-xs font-semibold tracking-wide text-white">
+          CALCULATOR
+        </div>
+      )}
       <div className="bg-neutral-800 px-3 py-2 text-right font-mono text-white">
         <div className="min-h-[1.25rem] break-all text-xs text-neutral-300">{expressionLine}</div>
         <div className="break-all border-t border-neutral-500 pt-1 text-xl tabular-nums" data-testid="calc-display">
