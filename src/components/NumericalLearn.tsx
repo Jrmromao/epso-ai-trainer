@@ -3,12 +3,14 @@
 import { useMemo, useState } from "react";
 import { type ChoiceKey, type Question, isNumerical } from "@/lib/types";
 import { classifyNumerical, NUMERICAL_TYPE_INFO } from "@/lib/numericalType";
-import Calculator from "@/components/Calculator";
+import { explainerConcepts } from "@/lib/numericalExplain";
+import ExplainSimply from "@/components/ExplainSimply";
+import ExamTools from "@/components/ExamTools";
 import QuestionTableView from "@/components/QuestionTableView";
 
 // Untimed numerical LEARN mode. Deliberate practice: pick an answer with no
 // timer, then reveal the worked solution ONE step at a time. It teaches the
-// METHOD without being a crutch (no calculator, you still do the maths). It is
+// METHOD without being a crutch (the calculator and scratchpad are there, you still choose the steps). It is
 // intentionally NOT recorded to progress — an untimed, hint-assisted attempt is
 // not a fair accuracy signal and would skew the weak-area tracker.
 
@@ -29,11 +31,15 @@ export default function NumericalLearn({ questions }: { questions: Question[] })
   const [index, setIndex] = useState(0);
   const [chosen, setChosen] = useState<ChoiceKey | null>(null);
   const [stepsShown, setStepsShown] = useState(0);
-  const [showCalc, setShowCalc] = useState(false);
+  const [simple, setSimple] = useState(false);
 
   const current = questions[index];
   const steps = useMemo(() => (current ? deriveSteps(current) : []), [current]);
   const types = useMemo(() => (current ? classifyNumerical(current) : []), [current]);
+  const concepts = useMemo(() => {
+    const found = current ? explainerConcepts(current) : [];
+    return found.length > 0 ? found : (["basics"] as const);
+  }, [current]);
 
   if (questions.length === 0) {
     return <p className="mt-6 text-neutral-600">No numerical questions available.</p>;
@@ -45,6 +51,7 @@ export default function NumericalLearn({ questions }: { questions: Question[] })
   function reset() {
     setChosen(null);
     setStepsShown(0);
+    setSimple(false);
   }
 
   function next() {
@@ -84,21 +91,35 @@ export default function NumericalLearn({ questions }: { questions: Question[] })
         )}
       </div>
 
-      {current.table && <QuestionTableView table={current.table} />}
-
+      {/* Plain-language help: an everyday picture, tiny example and the classic trap
+          for each idea this question uses. Open before answering if you are stuck. */}
       <div className="mt-3">
         <button
-          onClick={() => setShowCalc((v) => !v)}
-          className="rounded border border-neutral-300 px-3 py-1 text-sm hover:border-neutral-900"
+          onClick={() => setSimple((v) => !v)}
+          className="rounded border border-emerald-400 bg-emerald-50 px-3 py-1 text-sm font-medium text-emerald-900 hover:bg-emerald-100"
+          aria-expanded={simple}
         >
-          {showCalc ? "Hide calculator" : "Show calculator"}
+          {simple
+            ? current.language === "pt-PT" ? "Esconder a explicação simples" : "Hide the simple explanation"
+            : current.language === "pt-PT" ? "🧒 Explicar de forma simples" : "🧒 Explain it simply"}
         </button>
-        {showCalc && (
-          <div className="mt-2">
-            <Calculator />
+        {simple && (
+          <div className="mt-2 space-y-2">
+            {concepts.map((c, i) => (
+              <ExplainSimply key={c} concept={c} language={current.language} open={i === 0} />
+            ))}
+            {concepts[0] !== "basics" && (
+              <ExplainSimply concept="basics" language={current.language} />
+            )}
           </div>
         )}
       </div>
+
+      {current.table && <QuestionTableView table={current.table} />}
+
+      {/* The same draggable calculator and scratchpad as the timed mocks. Panels stay
+          mounted, so your notes and calculator history survive the next question. */}
+      <ExamTools calculator />
 
       <div className="mt-4 space-y-2">
         {CHOICE_KEYS.map((k) => {

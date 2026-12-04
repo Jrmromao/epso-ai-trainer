@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import ExplainSimply from "@/components/ExplainSimply";
+import { CONCEPT_ORDER } from "@/data/numericalExplainers";
 
 export const metadata: Metadata = {
   title: "Raciocínio numérico — Guia de técnica | EPSO AI Trainer",
@@ -278,6 +280,18 @@ export default function NumericalReasoningTutorial() {
           </li>
           <li>Nos exercícios fáceis, revele os passos um a um depois de responder.</li>
         </ol>
+      </section>
+
+      <section className="mt-8">
+        <h2 className="text-xl font-semibold">Explicado de forma simples (como se tivesse 12 anos)</h2>
+        <p className="mt-2 text-sm text-neutral-600">
+          Há muito tempo que não faz contas? Comece aqui. Cada ideia tem uma imagem do dia a dia (pizza, receita, bola de neve), um exemplo pequeno e a armadilha mais comum. Abra um cartão de cada vez.
+        </p>
+        <div className="mt-3 space-y-2">
+          {CONCEPT_ORDER.map((c, i) => (
+            <ExplainSimply key={c} concept={c} language="pt-PT" open={i === 0} />
+          ))}
+        </div>
       </section>
 
       <section className="mt-8">
