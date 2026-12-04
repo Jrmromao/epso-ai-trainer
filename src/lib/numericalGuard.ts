@@ -553,3 +553,20 @@ function baseYearReason(tree: Node, stem: string, cells: Cell[]): string | null 
   walk(tree);
   return reason;
 }
+
+/** Every number printed in the table cells and the stem (all readings of each token). */
+export function printedNumbers(table: QuestionTable | undefined, stem: string): number[] {
+  return [...indexCells(table).flatMap((c) => c.values), ...numbersIn(stem)];
+}
+
+/**
+ * True when a figure is printed in the table or stem, or is a plain conversion of one
+ * (a percent as a decimal, a growth factor such as 1.05, a thousand or million).
+ * Used to stop a simplified explanation from quoting a computed result.
+ */
+export function figureIsTraceable(value: number, sources: number[]): boolean {
+  return (
+    ALLOWED_CONSTANTS.some((c) => close(value, c)) ||
+    sources.some((s) => matchesSource(value, s) || GROWTH_FORMS.some((f) => close(value, f(s))))
+  );
+}

@@ -151,6 +151,7 @@ export interface AnswerRecord {
   durationMs?: number; // time the candidate spent on this question
   distractorRank?: number; // plausibility rank of the CHOSEN wrong option (0 = most tempting)
   block?: number; // syllabus block 1-15 of the question, when it has one (per-block results)
+  assisted?: boolean; // the easy-wording help was opened before answering (kept out of progress stats)
 }
 
 // Result set passed to /api/assess for the per-test weak-topic report.

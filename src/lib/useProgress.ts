@@ -16,7 +16,9 @@ export function useProgress() {
       // never answered. Excluding them keeps the weak-area accuracy signal
       // honest: "didn't answer" must not count as "got it wrong". (Same reasoning
       // as excluding migrated aggregate history from the signal.)
-      const attempted = records.filter((r) => r.chosen !== null);
+      // Questions answered with the easy-wording help open are not a fair accuracy
+      // signal either (same rule as the untimed learn mode), so they are left out too.
+      const attempted = records.filter((r) => r.chosen !== null && !r.assisted);
       if (attempted.length === 0) return;
       const now = Date.now();
       // One sessionId per finished run, so within-sitting trends can be read

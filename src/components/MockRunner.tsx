@@ -21,6 +21,7 @@ import QuestionTableView from "@/components/QuestionTableView";
 import QuestionTimer from "@/components/QuestionTimer";
 import PerformanceByTopic from "@/components/PerformanceByTopic";
 import BlockVenn from "@/components/BlockVenn";
+import EasyWording from "@/components/EasyWording";
 import { budgetForTopic } from "@/lib/timing";
 import { clearSession, loadSession, saveRunProgress } from "@/lib/mockSessionStore";
 
@@ -111,6 +112,10 @@ export default function MockRunner({
   const [reviewId, setReviewId] = useState<string | null>(null);
   const [flagged, setFlagged] = useState<FlagReason | null>(null);
   const [showFlagMenu, setShowFlagMenu] = useState(false);
+  // Numerical only: show the question in plain words. Opening it before answering
+  // marks the answer as assisted (kept out of the progress stats).
+  const [easyMode, setEasyMode] = useState(false);
+  const easyUsedRef = useRef(false);
 
   const { record: recordRun } = useMockHistory();
   const { recordRun: recordProgress } = useProgress();
@@ -154,6 +159,7 @@ export default function MockRunner({
         difficulty: current.difficulty,
         ...(current.block !== undefined ? { block: current.block } : {}),
         durationMs: Math.max(0, Date.now() - questionStartRef.current),
+        ...(easyUsedRef.current ? { assisted: true } : {}),
         // temptingness of the chosen WRONG option (0 = most tempting), when the
         // generator supplied per-option ranks. Omitted for correct answers.
         ...(pick && pick !== current.answer && typeof current.optionNotes?.[pick]?.rank === "number"
@@ -187,7 +193,14 @@ export default function MockRunner({
     return () => clearTimeout(t);
   }, [secondsLeft, revealed, finished, current, chosen, submit]);
 
+  function toggleEasy(on: boolean) {
+    setEasyMode(on);
+    if (on && !revealed) easyUsedRef.current = true;
+  }
+
   function next() {
+    easyUsedRef.current = false;
+    setEasyMode(false);
     if (index + 1 >= questions.length) { setFinished(true); return; }
     setIndex((i) => i + 1);
     setChosen(null);
@@ -235,6 +248,12 @@ export default function MockRunner({
         </h2>
         <PerformanceByTopic records={records} />
         <BlockVenn records={records} />
+        {records.some((r) => r.assisted) && (
+          <p className="mt-3 rounded border border-emerald-200 bg-emerald-50 p-2 text-sm text-emerald-900">
+            You used the easy wording on {records.filter((r) => r.assisted).length} question(s). Those answers are in
+            your score but are not counted in your progress stats.
+          </p>
+        )}
         {assessing && (
           <p className="mt-3 text-sm text-neutral-500">Analysing your answers…</p>
         )}
@@ -290,7 +309,37 @@ export default function MockRunner({
           {badge.label}
         </span>
       </div>
-      <p className="mt-4 whitespace-pre-line text-base">{current.stem}</p>
+      {topic === "numerical" && (
+        <div className="mt-4 inline-flex rounded-lg border border-neutral-300 bg-white p-0.5 text-sm" role="group" aria-label="Question wording">
+          <button
+            onClick={() => toggleEasy(false)}
+            aria-pressed={!easyMode}
+            className={`rounded-md px-3 py-1 ${!easyMode ? "bg-neutral-900 text-white" : "text-neutral-700 hover:bg-neutral-100"}`}
+          >
+            {current.language === "pt-PT" ? "Enunciado do exame" : "Exam wording"}
+          </button>
+          <button
+            onClick={() => toggleEasy(true)}
+            aria-pressed={easyMode}
+            className={`rounded-md px-3 py-1 ${easyMode ? "bg-emerald-700 text-white" : "text-neutral-700 hover:bg-neutral-100"}`}
+          >
+            {current.language === "pt-PT" ? "🧒 Em palavras simples" : "🧒 Easy wording"}
+          </button>
+        </div>
+      )}
+      {topic === "numerical" && easyMode ? (
+        <>
+          <EasyWording question={current} />
+          <details className="mt-3 text-sm text-neutral-700">
+            <summary className="cursor-pointer font-medium">
+              {current.language === "pt-PT" ? "Enunciado do exame" : "Exam wording"}
+            </summary>
+            <p className="mt-2 whitespace-pre-line text-base">{current.stem}</p>
+          </details>
+        </>
+      ) : (
+        <p className="mt-4 whitespace-pre-line text-base">{current.stem}</p>
+      )}
 
       <ExamTools calculator={topic === "numerical"} />
 
