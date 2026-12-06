@@ -53,12 +53,10 @@ export default function MockSession({
   // the first client render matches the server (seeded), then we swap in the
   // persisted set. `restored` gates the save-effect so we don't overwrite the
   // stored run with the seeded default before restoration has happened.
-  // Skip restore on the beginner deep-link (learn=1) so easy seeds stay in place.
+  // Always restore a saved set — including on the beginner deep-link (learn=1)
+  // — so generated questions survive going back. With nothing saved, the
+  // seeded (easy) bank from the page stays in place.
   useEffect(() => {
-    if (initialLearn && topic === "numerical") {
-      setRestored(true);
-      return;
-    }
     const persisted = loadSession(topic);
     if (persisted) {
       setQuestions(persisted.questions);

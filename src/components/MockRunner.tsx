@@ -23,7 +23,7 @@ import PerformanceByTopic from "@/components/PerformanceByTopic";
 import BlockVenn from "@/components/BlockVenn";
 import EasyWording from "@/components/EasyWording";
 import { budgetForTopic } from "@/lib/timing";
-import { clearSession, loadSession, saveRunProgress } from "@/lib/mockSessionStore";
+import { clearRunProgress, loadSession, saveRunProgress } from "@/lib/mockSessionStore";
 
 function sessionSecondsForTopic(topic: Topic, count: number): number {
   return budgetForTopic(topic) * count;
@@ -214,10 +214,10 @@ export default function MockRunner({
     recordRun(topic, records);
     recordProgress(records);
     saveReview(TOPIC_LABELS[topic], questions, records).then(setReviewId);
-    // The run is now recorded to history/review — drop the in-progress
-    // sessionStorage copy so a later refresh starts clean rather than
-    // reopening a completed test.
-    clearSession(topic);
+    // The run is now recorded to history/review — drop the in-progress answers
+    // so a later visit starts a fresh run, but KEEP the question set so
+    // generated questions are not lost when the user comes back.
+    clearRunProgress(topic);
     setAssessing(true);
     fetch("/api/assess", {
       method: "POST",

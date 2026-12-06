@@ -85,6 +85,18 @@ export function saveRunProgress(topic: Topic, run: PersistedRun): void {
   saveSession({ ...existing, run });
 }
 
+// Drop only the run progress, keeping the question set. Used when a test is
+// finished: the answers are recorded to history, but the generated questions
+// stay so going back to the page shows them again (starting a fresh run).
+export function clearRunProgress(topic: Topic): void {
+  if (!available()) return;
+  const existing = loadSession(topic);
+  if (!existing) return;
+  const { run: _run, ...rest } = existing;
+  void _run;
+  saveSession(rest);
+}
+
 export function clearSession(topic: Topic): void {
   if (!available()) return;
   try {
