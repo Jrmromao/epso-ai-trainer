@@ -5,7 +5,7 @@ import {
   type Topic,
   TOPIC_LABELS,
 } from "@/lib/types";
-import { chatJson, getLlmConfig } from "@/lib/llm";
+import { chatJson, getLlmConfig, providerFromRequest } from "@/lib/llm";
 import { hasValidSession } from "@/lib/auth";
 import { tryConsumeLlmCall } from "@/lib/rateLimit";
 import { BYOK_HEADER } from "@/lib/userKey";
@@ -62,6 +62,7 @@ function buildAssessPrompt(records: AnswerRecord[]): { system: string; user: str
 export async function POST(req: Request) {
   // BYOK bypasses the access gate and daily cap, consistent with generate/exam.
   const byokKey = req.headers.get(BYOK_HEADER)?.trim() || "";
+  const provider = providerFromRequest(req);
   const byok = byokKey.length > 0;
 
   if (!byok && !(await hasValidSession())) {
@@ -96,7 +97,7 @@ export async function POST(req: Request) {
         { role: "system", content: system },
         { role: "user", content: user },
       ],
-      getLlmConfig(byokKey || undefined),
+      getLlmConfig(byokKey || undefined, provider),
     );
     const parsed = JSON.parse(raw) as Partial<AssessmentResult>;
 

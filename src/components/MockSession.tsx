@@ -6,6 +6,7 @@ import { LANGUAGE_LABELS } from "@/lib/types";
 import MockRunner from "@/components/MockRunner";
 import NumericalLearn from "@/components/NumericalLearn";
 import { llmHeaders } from "@/lib/userKey";
+import ProviderSelect from "@/components/ProviderSelect";
 import { clearSession, loadSession, saveSession } from "@/lib/mockSessionStore";
 
 // Topics where Language 1 (pt-PT) is relevant — reasoning tests only.
@@ -95,22 +96,25 @@ export default function MockSession({
         source?: string;
         reason?: string;
         hardened?: boolean;
+        requested?: number;
+        model?: string;
       };
       if (data.questions && data.questions.length > 0) {
         setQuestions(data.questions);
         setRunKey((k) => k + 1);
+        const got = data.questions.length;
+        const requested = data.requested ?? got;
         const msg =
-          data.source === "fallback"
-            ? `Showing seeded questions (${data.reason ?? "LLM unavailable"}).`
-            : `Generated ${data.questions.length} fresh questions${
-                data.hardened ? " (hardened)" : ""
-              }.`;
+          `Generated ${got}${got < requested ? ` of ${requested}` : ""} fresh questions` +
+          `${data.model ? ` with ${data.model}` : ""}${data.hardened ? " (hardened)" : ""}` +
+          `${got < requested ? ` — ${requested - got} draft${requested - got === 1 ? "" : "s"} failed the checks and were dropped` : ""}.`;
         setNotice(msg);
         // Persist the fresh set so a refresh / back-navigation keeps it. A new
         // set starts with no run progress (the runner saves its own as it goes).
         saveSession({ topic, questions: data.questions, notice: msg });
       } else {
-        setNotice("No questions returned.");
+        // Nothing generated: keep the current questions and say why.
+        setNotice(`No questions generated (${data.reason ?? "unknown error"}). Try again or switch model.`);
       }
     } catch {
       setNotice("Generation failed — check your connection.");
@@ -185,6 +189,8 @@ export default function MockSession({
               </select>
             </>
           )}
+
+          <ProviderSelect />
 
           <button
             onClick={generate}

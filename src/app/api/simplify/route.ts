@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { Question } from "@/lib/types";
-import { chatJson, getLlmConfig } from "@/lib/llm";
+import { chatJson, getLlmConfig, providerFromRequest } from "@/lib/llm";
 import { hasValidSession } from "@/lib/auth";
 import { tryConsumeLlmCall } from "@/lib/rateLimit";
 import { BYOK_HEADER } from "@/lib/userKey";
@@ -33,6 +33,7 @@ function isQuestion(v: unknown): v is Question {
 
 export async function POST(req: Request) {
   const byokKey = req.headers.get(BYOK_HEADER)?.trim() || "";
+  const provider = providerFromRequest(req);
   const byok = byokKey.length > 0;
 
   if (!byok && !(await hasValidSession())) {
@@ -67,7 +68,7 @@ export async function POST(req: Request) {
           { role: "system", content: system },
           { role: "user", content: attempt === 0 ? user : `${user}\n\nYour previous draft was rejected: ${reason}. Fix exactly that.` },
         ],
-        getLlmConfig(byokKey || undefined),
+        getLlmConfig(byokKey || undefined, provider),
       );
       const checked = validateEasyWording(JSON.parse(raw), q);
       if (typeof checked !== "string") return NextResponse.json({ ...checked, source: "ai" });

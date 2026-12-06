@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { Difficulty, QuestionLanguage, Topic } from "@/lib/types";
-import { chatJson, getLlmConfig } from "@/lib/llm";
+import { chatJson, getLlmConfig, providerFromRequest } from "@/lib/llm";
+import type { LlmProvider } from "@/lib/userKey";
 import { buildGenerationPrompt, parseQuestions, balanceQuestionPositions } from "@/lib/questionSchema";
 import { generateVerifiedNumerical } from "@/lib/generateVerified";
 import { hardenQuestions } from "@/lib/hardenQuestions";
@@ -42,6 +43,7 @@ async function generateSection(
   difficulty: Difficulty,
   language: QuestionLanguage,
   byokKey: string,
+  provider: LlmProvider | undefined,
   harden: boolean,
 ) {
   // The generator caps at 10 per call, so request in batches of up to 10.
@@ -50,7 +52,7 @@ async function generateSection(
   while (remaining > 0) { batchSizes.push(Math.min(10, remaining)); remaining -= 10; }
 
   const batches = await Promise.all(
-    batchSizes.map((n) => generateBatch(topic, n, difficulty, language, byokKey, harden)),
+    batchSizes.map((n) => generateBatch(topic, n, difficulty, language, byokKey, provider, harden)),
   );
   let questions = batches.flat();
   if (questions.length < count) {
@@ -65,6 +67,7 @@ async function generateBatch(
   difficulty: Difficulty,
   language: QuestionLanguage,
   byokKey: string,
+  provider: LlmProvider | undefined,
   harden: boolean,
 ) {
   const byok = byokKey.length > 0;
@@ -79,7 +82,7 @@ async function generateBatch(
         count,
         difficulty,
         language,
-        config: getLlmConfig(byokKey || undefined),
+        config: getLlmConfig(byokKey || undefined, provider),
         canRetry: () => byok || tryConsumeLlmCall(),
       });
       questions = balanceQuestionPositions(verified.questions, null);
@@ -90,13 +93,13 @@ async function generateBatch(
           { role: "system", content: system },
           { role: "user", content: user },
         ],
-        getLlmConfig(byokKey || undefined),
+        getLlmConfig(byokKey || undefined, provider),
       );
       questions = parseQuestions(raw, topic, difficulty, language);
     }
     if (questions.length === 0) return seedFallback(topic, count, language, difficulty);
     if (harden && (byok || tryConsumeLlmCall())) {
-      questions = await hardenQuestions(questions, topic, getLlmConfig(byokKey || undefined));
+      questions = await hardenQuestions(questions, topic, getLlmConfig(byokKey || undefined, provider));
     }
     if (questions.length < count) {
       const pad = seedFallback(topic, count - questions.length, language, difficulty);
@@ -110,6 +113,7 @@ async function generateBatch(
 
 export async function POST(req: Request) {
   const byokKey = req.headers.get(BYOK_HEADER)?.trim() || "";
+  const provider = providerFromRequest(req);
   const byok = byokKey.length > 0;
 
   if (!byok && !(await hasValidSession())) {
@@ -136,8 +140,8 @@ export async function POST(req: Request) {
   // Live EPSO verbal is one passage, one statement, True / False / Cannot say.
   // The caller can swap it for the four-option reading-comprehension format.
   const [verbal, numerical] = await Promise.all([
-    generateSection(verbalTopic, VERBAL_COUNT, difficulty, language, byokKey, harden),
-    generateSection("numerical", NUMERICAL_COUNT, difficulty, language, byokKey, harden),
+    generateSection(verbalTopic, VERBAL_COUNT, difficulty, language, byokKey, provider, harden),
+    generateSection("numerical", NUMERICAL_COUNT, difficulty, language, byokKey, provider, harden),
   ]);
 
   return NextResponse.json({

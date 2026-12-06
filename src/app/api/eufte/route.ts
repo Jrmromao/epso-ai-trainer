@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { chatJson, getLlmConfig } from "@/lib/llm";
+import { chatJson, getLlmConfig, providerFromRequest } from "@/lib/llm";
 import { hasValidSession } from "@/lib/auth";
 import { tryConsumeLlmCall } from "@/lib/rateLimit";
 import { BYOK_HEADER } from "@/lib/userKey";
@@ -103,6 +103,7 @@ function clampAnchor(v: unknown): number {
 
 export async function POST(req: Request) {
   const byokKey = req.headers.get(BYOK_HEADER)?.trim() || "";
+  const provider = providerFromRequest(req);
   const byok = byokKey.length > 0;
 
   if (!byok && !(await hasValidSession())) {
@@ -130,7 +131,7 @@ export async function POST(req: Request) {
           { role: "system", content: system },
           { role: "user", content: user },
         ],
-        getLlmConfig(byokKey || undefined),
+        getLlmConfig(byokKey || undefined, provider),
       );
       const parsed = JSON.parse(raw) as Record<string, unknown>;
       if (
@@ -171,7 +172,7 @@ export async function POST(req: Request) {
           { role: "system", content: system },
           { role: "user", content: user },
         ],
-        getLlmConfig(byokKey || undefined),
+        getLlmConfig(byokKey || undefined, provider),
       );
       const parsed = JSON.parse(raw) as Partial<EufteGrade>;
       const a = parsed.anchors ?? ({} as EufteGrade["anchors"]);

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { Difficulty, Question, Topic } from "@/lib/types";
-import { chatJson, getLlmConfig } from "@/lib/llm";
+import { chatJson, getLlmConfig, providerFromRequest } from "@/lib/llm";
+import type { LlmProvider } from "@/lib/userKey";
 import { buildGenerationPrompt, parseQuestions } from "@/lib/questionSchema";
 import { hardenQuestions } from "@/lib/hardenQuestions";
 import { SEED_QUESTIONS } from "@/data/questions";
@@ -43,6 +44,7 @@ async function generateForTopic(
   topic: Topic,
   difficulty: Difficulty,
   byokKey: string,
+  provider: LlmProvider | undefined,
   harden: boolean,
 ): Promise<Question[]> {
   const byok = byokKey.length > 0;
@@ -54,12 +56,12 @@ async function generateForTopic(
         { role: "system", content: system },
         { role: "user", content: user },
       ],
-      getLlmConfig(byokKey || undefined),
+      getLlmConfig(byokKey || undefined, provider),
     );
     const questions = parseQuestions(raw, topic, difficulty, "en");
     if (questions.length === 0) return [];
     if (harden && (byok || tryConsumeLlmCall())) {
-      return hardenQuestions(questions, topic, getLlmConfig(byokKey || undefined));
+      return hardenQuestions(questions, topic, getLlmConfig(byokKey || undefined, provider));
     }
     return questions;
   } catch {
@@ -87,6 +89,7 @@ function topUpFromSeed(have: Question[], need: number, difficulty?: Difficulty):
 
 export async function POST(req: Request) {
   const byokKey = req.headers.get(BYOK_HEADER)?.trim() || "";
+  const provider = providerFromRequest(req);
   const byok = byokKey.length > 0;
 
   if (!byok && !(await hasValidSession())) {
@@ -114,7 +117,7 @@ export async function POST(req: Request) {
 
   // Generate all topic batches in parallel.
   const batches = await Promise.all(
-    FIELD_TOPICS.map((t, i) => generateForTopic(t, topicDifficulties[i], byokKey, harden)),
+    FIELD_TOPICS.map((t, i) => generateForTopic(t, topicDifficulties[i], byokKey, provider, harden)),
   );
   const generated = batches.flat();
 

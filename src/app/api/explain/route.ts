@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { Topic } from "@/lib/types";
 import { TOPIC_LABELS } from "@/lib/types";
-import { chatJson, getLlmConfig } from "@/lib/llm";
+import { chatJson, getLlmConfig, providerFromRequest } from "@/lib/llm";
 import { hasValidSession } from "@/lib/auth";
 import { tryConsumeLlmCall } from "@/lib/rateLimit";
 import { BYOK_HEADER } from "@/lib/userKey";
@@ -22,6 +22,7 @@ const FIELD_TOPICS = new Set<Topic>([
 
 export async function POST(req: Request) {
   const byokKey = req.headers.get(BYOK_HEADER)?.trim() || "";
+  const provider = providerFromRequest(req);
   const byok = byokKey.length > 0;
 
   if (!byok && !(await hasValidSession())) {
@@ -79,7 +80,7 @@ export async function POST(req: Request) {
         { role: "system", content: system },
         { role: "user", content: user },
       ],
-      getLlmConfig(byokKey || undefined),
+      getLlmConfig(byokKey || undefined, provider),
     );
     let explanation = "";
     try {

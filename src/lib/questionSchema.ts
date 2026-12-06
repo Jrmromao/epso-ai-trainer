@@ -830,6 +830,7 @@ export function parseQuestions(
   try {
     parsed = JSON.parse(rawJson);
   } catch {
+    onReject?.("the LLM returned malformed JSON");
     return [];
   }
   const container = parsed as { questions?: unknown };
@@ -1576,7 +1577,11 @@ function buildNumericalPrompt(count: number, difficulty: Difficulty = "medium", 
     "the ratio, e.g. (21.6/0.018)/(16/0.02). Type 3: the empty string. " +
     "The server evaluates this expression and DISCARDS the item if the result is " +
     "not the keyed option, so compute it carefully and key the option from it.\n" +
-    "- explanation: the correct calculation, and the trap name for each wrong option.\n" +
+    "- explanation: the correct calculation, and the trap name for each wrong option. " +
+    "Options are reordered after you answer, so EVERY letter reference must carry a cue " +
+    "word: write \"option C\" (pt-PT: \"opção C\"), one letter per cue — \"option A and " +
+    "option C\", never \"A and C\". Never start a sentence with a bare letter (\"A inverts…\", " +
+    "\"B compares…\"). The same rule applies to workedSolution and steps.\n" +
     "- steps: an ordered array of short calculation steps for learn mode. " +
     "For Type 3, steps state only which input is missing.\n\n" +
     numericalExactnessRules(language) +
@@ -1636,7 +1641,9 @@ export function buildCritiquePrompt(
       "turn a solvable item into one keyed to the cannot-be-determined option; " +
       "keep each workedSolution step quoting the exact unrounded cell values and " +
       "the column header and year they come from; do not change which year's " +
-      "column a figure is read from.";
+      "column a figure is read from. In explanation, workedSolution and steps, " +
+      "every option letter must follow a cue word (\"option C\" / \"opção C\", one " +
+      "letter per cue); never write a bare letter such as \"A inverts…\".";
     const user =
       "Review these numerical items. Return the same number of questions in " +
       "the same JSON schema:\n\n" +

@@ -1,11 +1,10 @@
 import { NextResponse } from "next/server";
 import type { Difficulty, QuestionLanguage, Topic } from "@/lib/types";
-import { chatJson, getLlmConfig } from "@/lib/llm";
+import { chatJson, getLlmConfig, providerFromRequest } from "@/lib/llm";
 import { buildGenerationPrompt, parseQuestions, balanceQuestionPositions, correctPositionsOf } from "@/lib/questionSchema";
 import { hardenQuestions } from "@/lib/hardenQuestions";
 import { generateVerifiedNumerical } from "@/lib/generateVerified";
 import { lastCorrectPosition, recordCorrectPositions } from "@/lib/answerPositionHistory";
-import { SEED_QUESTIONS } from "@/data/questions";
 import { hasValidSession } from "@/lib/auth";
 import { tryConsumeLlmCall } from "@/lib/rateLimit";
 import { BYOK_HEADER } from "@/lib/userKey";
@@ -28,23 +27,14 @@ const VALID_LANGUAGES = new Set<QuestionLanguage>(["en", "pt-PT"]);
 // Field MCQ topics are always English (Language 2 in the real exam).
 const FIELD_TOPICS = new Set<Topic>(["ai-act", "ml-fundamentals", "genai-rag", "mlops", "trustworthy-ai", "policy"]);
 
-function fallback(topic: Topic, count: number, difficulty?: Difficulty, language?: QuestionLanguage) {
-  // Try to match topic + difficulty + language.
-  const filtered = SEED_QUESTIONS.filter(
-    (q) =>
-      q.topic === topic &&
-      (!difficulty || q.difficulty === difficulty) &&
-      (!language || q.language === language),
+// Generation never mixes in question-bank items: it returns only what the LLM
+// produced and passed validation. On failure it returns no questions and the
+// reason, so the client keeps whatever it was showing.
+function failure(status: number, reason: string, rejected: string[] = []) {
+  return NextResponse.json(
+    { questions: [], source: "error", reason, ...(rejected.length ? { rejected } : {}) },
+    { status },
   );
-  // Relax difficulty if no match.
-  const byTopicAndLang = filtered.length > 0
-    ? filtered
-    : SEED_QUESTIONS.filter((q) => q.topic === topic && (!language || q.language === language));
-  // Relax language if still no match (better to show English than nothing).
-  const byTopic = byTopicAndLang.length > 0
-    ? byTopicAndLang
-    : SEED_QUESTIONS.filter((q) => q.topic === topic);
-  return byTopic.slice(0, count);
 }
 
 export async function POST(req: Request) {
@@ -53,6 +43,7 @@ export async function POST(req: Request) {
   // is used for this call only and never stored or logged.
   const byokKey = req.headers.get(BYOK_HEADER)?.trim() || "";
   const byok = byokKey.length > 0;
+  const provider = providerFromRequest(req);
 
   if (!byok && !(await hasValidSession())) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
@@ -82,26 +73,28 @@ export async function POST(req: Request) {
   }
 
   if (!byok && !tryConsumeLlmCall()) {
-    return NextResponse.json({
-      questions: fallback(topic, count, difficulty, language),
-      source: "fallback",
-      reason: "daily LLM limit reached",
-    });
+    return failure(429, "daily LLM limit reached");
   }
 
   try {
+    const config = getLlmConfig(byokKey || undefined, provider);
     let questions;
+    let rejectedReasons: string[] = [];
     if (topic === "numerical") {
       // Numerical items must pass the exact-arithmetic guard; rejected ones are
-      // regenerated once (within the daily cap) and the rest padded from seeds below.
+      // regenerated (within the daily cap). Whatever still fails is dropped.
       const verified = await generateVerifiedNumerical({
         count,
         difficulty,
         language,
-        config: getLlmConfig(byokKey || undefined),
+        config,
         canRetry: () => byok || tryConsumeLlmCall(),
       });
       questions = verified.questions;
+      rejectedReasons = [...new Set(verified.rejected)].slice(0, 8);
+      if (rejectedReasons.length > 0) {
+        console.warn(`[generate] numerical (${config.model}): ${verified.questions.length}/${count} passed after ${verified.attempts} attempt(s). Rejections:`, rejectedReasons);
+      }
     } else {
       const { system, user } = buildGenerationPrompt(topic, count, body.articleText, difficulty, language);
       const raw = await chatJson(
@@ -109,7 +102,7 @@ export async function POST(req: Request) {
           { role: "system", content: system },
           { role: "user", content: user },
         ],
-        getLlmConfig(byokKey || undefined),
+        config,
       );
       // Parse WITHOUT reordering yet: we balance once at the very end so the
       // optional harden pass (which rewrites option text) can't undo the balance.
@@ -117,21 +110,13 @@ export async function POST(req: Request) {
     }
 
     if (questions.length === 0) {
-      return NextResponse.json({
-        questions: fallback(topic, count, difficulty, language),
-        source: "fallback",
-        reason: "LLM output failed validation",
-      });
+      return failure(502, "LLM output failed validation", rejectedReasons);
     }
 
     let finalQuestions = questions;
     let hardened = false;
     if (harden && (byok || tryConsumeLlmCall())) {
-      finalQuestions = await hardenQuestions(
-        questions,
-        topic,
-        getLlmConfig(byokKey || undefined),
-      );
+      finalQuestions = await hardenQuestions(questions, topic, config);
       hardened = finalQuestions !== questions;
     }
 
@@ -144,25 +129,17 @@ export async function POST(req: Request) {
     );
     recordCorrectPositions(topic, language, correctPositionsOf(finalQuestions));
 
-    // Numerical items that failed the exact-arithmetic guard (even after the
-    // retry) are replaced by verified seed items rather than shipped unchecked.
-    let padded = 0;
-    if (topic === "numerical" && finalQuestions.length < count) {
-      const have = new Set(finalQuestions.map((q) => q.id));
-      const pad = fallback(topic, count, difficulty, language)
-        .filter((q) => !have.has(q.id))
-        .slice(0, count - finalQuestions.length);
-      finalQuestions = [...finalQuestions, ...pad];
-      padded = pad.length;
-    }
-
-    return NextResponse.json({ questions: finalQuestions, source: "llm", hardened, difficulty, language, ...(padded ? { padded } : {}) });
+    return NextResponse.json({
+      questions: finalQuestions,
+      source: "llm",
+      requested: count,
+      model: config.model,
+      hardened,
+      difficulty,
+      language,
+    });
   } catch (err) {
     const message = err instanceof Error ? err.message : "generation failed";
-    return NextResponse.json({
-      questions: fallback(topic, count, difficulty, language),
-      source: "fallback",
-      reason: message,
-    });
+    return failure(502, message);
   }
 }
